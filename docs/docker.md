@@ -1,0 +1,244 @@
+# Docker Environment Specification
+
+> **Status:** 📋 Approved specification. **Not implemented yet.**
+>
+> This document describes the planned local development environment for ExoAtlas.
+> No Dockerfile, Compose file or Docker configuration exists in the repository at this stage.
+> Everything below describes the intended design and should be read as such.
+
+---
+
+## Goals
+
+- Provide a reproducible local environment for ExoAtlas.
+- Run the application against PostgreSQL, the planned production database (see [architecture.md](architecture.md)).
+- Keep the environment small and efficient on a Windows development machine.
+- Keep every piece of configuration explicit and versioned in the repository.
+
+---
+
+## Decision: Custom Docker Compose instead of Laravel Sail
+
+ExoAtlas will use a custom Docker Compose setup rather than Laravel Sail.
+
+| Criterion | Laravel Sail | Custom Docker Compose |
+|---|---|---|
+| Windows workflow | The `sail` script is written in Bash, and the recommended setup keeps the project inside a WSL Linux distribution | Plain `docker compose` commands work from PowerShell |
+| Image size | Ubuntu-based runtime that bundles Node.js and many tools | Small Alpine-based PHP image with only the required extensions |
+| Transparency | Configuration lives in `vendor/laravel/sail` | Every line of configuration lives in the repository |
+| Maintenance | Maintained by Laravel | Maintained by the project |
+| Setup effort | One install command | A small Dockerfile and Compose file |
+
+**Rationale:** Sail's main advantage is a faster initial setup. That advantage depends on a WSL Linux workflow the project does not currently use, and Sail's larger image works against the memory and storage limits of the development machine. A custom setup stays small, transparent and easy to evolve.
+
+---
+
+## Architecture
+
+```text
+  Windows host                                Docker Desktop (WSL2 backend)
+ ┌───────────────────────────┐     ┌────────────────────────────────────────────┐
+ │ IDE and browser           │     │  default Compose bridge network            │
+ │ Node.js 24 + Vite (:5173) │     │                                            │
+ │ Project files (NTFS)      │═════│═▶ app (PHP 8.4 Alpine CLI)                 │
+ │                           │bind │     php artisan serve :8000                │
+ │ http://localhost:8000 ────│─────│─▶   │                                      │
+ │                           │     │     │ host "db", port 5432                 │
+ │                           │     │     ▼                                      │
+ │ 127.0.0.1:5432 ───────────│─────│─▶ db (PostgreSQL 18 Alpine)                │
+ │                           │     │     volume: exoatlas-pgdata                │
+ └───────────────────────────┘     └────────────────────────────────────────────┘
+```
+
+### Services
+
+| Service | Image | Responsibility | Host exposure |
+|---|---|---|---|
+| `app` | Built from a project Dockerfile, based on the official PHP 8.4 Alpine CLI image | Runs Laravel, Composer and Artisan | `http://localhost:8000` |
+| `db` | `postgres:18-alpine` | Stores application data | `127.0.0.1:5432` only |
+
+### Networking
+
+- Both services use the **default Docker Compose bridge network**. No custom network is defined.
+- The application reaches PostgreSQL through the Compose service hostname **`db`** on port `5432`.
+- The application is published to the host at **`http://localhost:8000`**.
+- PostgreSQL is published **only on `127.0.0.1:5432`**. Local database tools can connect to it, but it is not reachable from other machines on the network.
+
+---
+
+## PHP Application Container (`app`)
+
+The future Dockerfile will:
+
+- Be based on an **official PHP 8.4 Alpine CLI image** (`php:8.4-cli-alpine`).
+- Install these PHP extensions:
+
+  | Extension | Purpose |
+  |---|---|
+  | `pdo_pgsql` | PostgreSQL driver for Laravel |
+  | `intl` | Internationalization and number formatting |
+  | `zip` | Archive handling for Composer |
+  | `bcmath` | Arbitrary-precision arithmetic |
+  | `pcntl` | Process control for queue workers and Artisan signal handling |
+  | `opcache` | Bytecode caching, which offsets slower bind-mount file access |
+
+  Other extensions Laravel 13 requires (`mbstring`, `ctype`, `curl`, `dom`, `fileinfo`, `openssl`, `tokenizer`, `xml`) already ship with the official image. The implementation must confirm this with `php -m`.
+
+- Include **Composer 2**, copied from the official Composer image.
+- Run as a **non-root user** where practical. The application must still be able to write to `storage/` and `bootstrap/cache/`.
+- Start Laravel with:
+
+  ```bash
+  php artisan serve --host=0.0.0.0 --port=8000
+  ```
+
+### Source code
+
+- The project source is **bind-mounted** into the container, so edits on the host apply immediately.
+- **PHP, Composer and Artisan commands run inside the container.** The host PHP installation does not have the `pdo_pgsql` extension and cannot reach the `db` hostname, so host `php artisan` commands are not supported once PostgreSQL is configured.
+
+---
+
+## PostgreSQL Container (`db`)
+
+- Image: **`postgres:18-alpine`**. The major version is pinned.
+- Health check: **`pg_isready`**, using the configured database user and database name.
+- Startup order: `app` waits until `db` reports healthy (`depends_on` with `condition: service_healthy`).
+- Persistence: the named volume **`exoatlas-pgdata`**.
+- **Mount point:** the volume is mounted at **`/var/lib/postgresql`**, not at `/var/lib/postgresql/data`.
+
+> **Why the mount point matters:** starting with PostgreSQL 18, the official image keeps its data in a version-specific subdirectory under `/var/lib/postgresql`. Many older guides mount `/var/lib/postgresql/data`. Following them with PostgreSQL 18 would mount the wrong path.
+
+---
+
+## Environment Configuration
+
+`.env` is the **single source of truth** for configuration. Docker Compose reads the project's `.env` file automatically, and the Compose file will map Laravel's database variables to the variables the PostgreSQL image expects:
+
+| Laravel variable (`.env`) | Planned value | PostgreSQL container variable |
+|---|---|---|
+| `APP_NAME` | `ExoAtlas` | — |
+| `APP_URL` | `http://localhost:8000` | — |
+| `DB_CONNECTION` | `pgsql` | — |
+| `DB_HOST` | `db` | — |
+| `DB_PORT` | `5432` | — |
+| `DB_DATABASE` | `exoatlas` | `POSTGRES_DB` |
+| `DB_USERNAME` | `exoatlas` | `POSTGRES_USER` |
+| `DB_PASSWORD` | *local development secret* | `POSTGRES_PASSWORD` |
+
+Rules:
+
+- **`DB_PASSWORD` is a local development secret.** Each developer chooses their own value in their local `.env`.
+- `.env` is ignored by Git and must never be committed.
+- `.env.example` documents variable names and non-secret defaults only. It must never contain real credentials.
+- No credentials or secrets may appear in this document, the Dockerfile or the Compose file.
+
+> **Note:** PostgreSQL only reads the `POSTGRES_*` variables when it initializes an **empty** data volume. Changing them later does not change an existing database. The volume must be recreated, which deletes its data (see [Persistence and Lifecycle](#persistence-and-lifecycle)).
+
+---
+
+## Development Workflow
+
+### Decisions
+
+- The project stays on its **current Windows NTFS filesystem** for now.
+- The application source is **bind-mounted** into the `app` container.
+- **Node.js 24 and Vite run on the Windows host.** There is **no Node.js container.**
+- **Redis and queue workers are not part of this stage.** They will be introduced only when a feature needs them.
+- **`.wslconfig` is not created or modified** at this stage.
+- **Docker's data directory stays on the internal drive.** It must not be moved to the external USB drive, which is slower and is not always connected.
+
+### Planned commands
+
+```powershell
+docker compose up -d                          # start the environment
+docker compose exec app composer install      # install PHP dependencies
+docker compose exec app php artisan migrate   # run migrations
+docker compose exec app php artisan test      # run the test suite
+docker compose logs -f app                    # follow application logs
+docker compose down                           # stop (database data is kept)
+
+npm install                                   # on the host
+npm run dev                                   # on the host: Vite dev server
+```
+
+### Vite on the host
+
+The Vite dev server runs on the Windows host at `http://localhost:5173`. The expected flow:
+
+1. `npm run dev` on the host writes `public/hot`. The bind mount makes it visible inside the container.
+2. Laravel's `@vite` directive reads `public/hot` and points the browser to the Vite dev server.
+3. The browser loads assets and receives hot reloads directly from `localhost:5173` on the host.
+
+Configuration to verify during implementation:
+
+- `APP_URL` must be `http://localhost:8000`, so the Laravel Vite plugin allows cross-origin requests from the application's origin.
+- If asset or hot-reload requests fail, the Vite `server` options in `vite.config.js` (`host`, `cors`, `hmr`) may need to be set explicitly to `localhost`.
+- `npm run build` writes production assets to `public/build`, which the container serves without the dev server.
+
+---
+
+## Database Testing Strategy
+
+**Approved decision (implementation deferred to a later task):**
+
+- **Development** uses the `exoatlas` PostgreSQL database.
+- **Automated tests** will use a separate **`exoatlas_testing`** database on the same PostgreSQL service.
+- The test configuration must **never** be able to run destructive operations (such as `RefreshDatabase`, `migrate:fresh` or truncation) against the development database.
+
+**Current state:** tests still use SQLite in-memory, as configured in `phpunit.xml`. This document does not change that. The switch to `exoatlas_testing` will happen in a dedicated task.
+
+---
+
+## Persistence and Lifecycle
+
+| Command | Containers | Database volume `exoatlas-pgdata` |
+|---|---|---|
+| `docker compose stop` | Stopped | Kept |
+| `docker compose down` | Removed | **Kept** |
+| `docker compose down -v` | Removed | **Permanently deleted** |
+| `docker volume rm exoatlas-pgdata` | — | **Permanently deleted** |
+| `docker system prune --volumes` | Unused ones removed | **Deleted if no container uses it** |
+
+> ⚠️ **Be careful with destructive commands.** Commands with `-v`, `--volumes` or `volume rm` permanently delete stored database data. There is no undo. Imported data can be restored by re-running the NASA import once it exists, but any other local data is lost.
+
+---
+
+## Resource Considerations
+
+These are qualitative guidelines. No machine-specific limits are set at this stage.
+
+- **Memory:** Docker Desktop and its WSL2 backend reserve system memory even when containers are idle. Monitor usage after implementation with `docker stats` and the Windows Task Manager (`vmmem` process).
+- **Filesystem performance:** bind mounts from a Windows NTFS filesystem are slower than a native Linux filesystem, especially for the many small files in `vendor/`. OPcache reduces the impact. If performance becomes a problem, moving the project into a WSL Linux distribution is the documented alternative.
+- **Disk usage:** Docker's virtual disk grows with images, build cache and volumes, and does not shrink by itself. Run cleanup commands such as `docker builder prune` periodically, and avoid deleting volumes by accident (see above).
+- **Image size:** Alpine-based images and the absence of a Node.js, Redis or queue container keep the footprint small.
+- **No premature tuning:** resource limits and WSL configuration are reviewed only after the initial implementation, based on measured usage.
+
+---
+
+## Future Implementation Acceptance Criteria
+
+> ⏳ **These criteria are not met yet.** They define when the upcoming Docker implementation can be considered complete.
+
+- [ ] `docker compose config` succeeds.
+- [ ] The application image builds successfully.
+- [ ] PHP 8.4 and all required extensions (`pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache`) are available inside the container.
+- [ ] Laravel runs successfully using PostgreSQL 18.
+- [ ] Database migrations run successfully.
+- [ ] Database data persists after stopping and restarting the containers.
+- [ ] The application responds at `http://localhost:8000`.
+- [ ] The Laravel health endpoint `/up` responds successfully.
+- [ ] Composer validation succeeds.
+- [ ] No secrets are committed to Git.
+
+---
+
+## Out of Scope for This Stage
+
+- Laravel Sail
+- Node.js container
+- Redis
+- Queue worker container
+- Production images and deployment configuration
+- `.wslconfig` changes
+- PostgreSQL testing database (planned for a later task)
