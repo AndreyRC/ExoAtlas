@@ -1,2 +1,39 @@
+# Dependencies
 /vendor/
+/node_modules
+
+# Environment files
 .env
+.env.backup
+.env.production
+
+# Build artifacts and public symlinks
+/public/build
+/public/hot
+/public/storage
+
+# Storage
+/storage/*.key
+/storage/pail
+
+# Testing
+/.phpunit.cache
+.phpunit.result.cache
+
+# Local tooling and credentials
+/auth.json
+Homestead.json
+Homestead.yaml
+.phpactor.json
+
+# IDEs and editors
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# OS files and logs
+.DS_Store
+Thumbs.db
+*.log
