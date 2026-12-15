@@ -1,0 +1,47 @@
+# ExoAtlas - local development environment.
+# Specification: docs/docker.md
+#
+# Configuration comes from the project's .env file, which Compose reads
+# automatically. DB_PASSWORD has no default and must be set in .env.
+
+name: exoatlas
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: exoatlas-app:dev
+    # Forwards stop signals to `php artisan serve` so containers stop promptly.
+    init: true
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-exoatlas}
+      POSTGRES_USER: ${DB_USERNAME:-exoatlas}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    ports:
+      # Reachable from this machine only, not from the local network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18+ stores data in a versioned subdirectory of this path.
+      - exoatlas-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  exoatlas-pgdata:
+    # Fixed name, so the volume is always `exoatlas-pgdata`.
+    name: exoatlas-pgdata
