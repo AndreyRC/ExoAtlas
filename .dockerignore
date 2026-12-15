@@ -1,0 +1,41 @@
+# Keep the Docker build context small and free of secrets.
+# The application source is bind-mounted at runtime, not copied into the image.
+
+# Version control and editors
+.git
+.github
+.idea
+.vscode
+.fleet
+.zed
+
+# Dependencies (installed inside the container or on the host)
+vendor
+node_modules
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+auth.json
+
+# Build output and runtime data
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+bootstrap/cache/*.php
+database/*.sqlite
+
+# Test and tool caches
+.phpunit.cache
+.phpunit.result.cache
+
+# OS files and logs
+**/.DS_Store
+**/Thumbs.db
+*.log
