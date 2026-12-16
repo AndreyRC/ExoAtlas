@@ -106,6 +106,27 @@ resources/js/
 | **Compare** | Side-by-side planets and systems | 5 |
 | **About / Data sources** | Project description, NASA Exoplanet Archive attribution, how the visuals are generated | 3 |
 
+### Catalogue search parameters
+
+The catalogue keeps its whole state in the URL query string, so every search can be bookmarked and shared. Implemented by `App\Services\Catalog\ExoplanetSearch`, validated by `App\Http\Requests\ExoplanetSearchRequest`.
+
+| Parameter | Meaning | Example |
+|---|---|---|
+| `q` | Planet name contains (case-insensitive, no wildcards) | `q=trappist` |
+| `class[]` | Planet class: `rocky`, `sub_neptune`, `neptune_like`, `gas_giant` | `class[]=rocky` |
+| `band[]` | Temperature band: `icy`, `temperate`, `warm`, `hot`, `ultra_hot` | `band[]=temperate` |
+| `hz[]` | Habitable zone status: `conservative`, `optimistic`, `too_hot`, `too_cold` | `hz[]=conservative` |
+| `method[]` | Discovery method, as named by NASA | `method[]=Transit` |
+| `year_min`, `year_max` | Discovery year range | `year_min=2015` |
+| `radius_min`, `radius_max` | Radius in Earth radii | `radius_max=1.6` |
+| `mass_min`, `mass_max` | Mass in Earth masses | `mass_min=100` |
+| `distance_max` | Distance from Earth in parsecs | `distance_max=20` |
+| `sort` | `name` (default), `discovery_year`, `radius`, `mass`, `temperature`, `period`, `distance` | `sort=distance` |
+| `dir` | `asc` (default) or `desc` | `dir=desc` |
+| `page` | Page number, 25 planets per page | `page=2` |
+
+Filters combine with AND; values inside one list filter combine with OR. A range filter excludes planets without that value. Sorting always puts planets without the value last, in both directions.
+
 ---
 
 ## Visual Catalog
