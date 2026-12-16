@@ -2,7 +2,7 @@
 
 This roadmap outlines the planned development of **ExoAtlas**. It is intended to guide the project evolution while keeping the MVP focused and achievable.
 
-> **Current Status:** 🚧 Planning Phase
+> **Current Status:** 🚧 Sprint 1 — Foundation
 
 ---
 
@@ -41,12 +41,15 @@ This roadmap outlines the planned development of **ExoAtlas**. It is intended to
 - Create migrations
 - Create repositories
 - Configure coding standards
+- Specify the frontend ([frontend.md](frontend.md))
+- Set up the frontend foundation (Inertia.js + Vue 3 + TypeScript)
 
 **Deliverables**
 
 - Running development environment
 - Database schema
 - Initial backend architecture
+- Frontend foundation with a base layout and theme
 
 ---
 
@@ -80,11 +83,17 @@ This roadmap outlines the planned development of **ExoAtlas**. It is intended to
 - Star details page
 - Pagination
 - Sorting
+- Procedurally rendered planet (WebGL)
+- Host star in its true colour
+- Orbit diagram with habitable zone
+- Planet size comparison
+- About / data sources page
 
 **Deliverables**
 
 - Fully searchable catalog
 - Responsive interface
+- Data-driven planet and star visuals
 
 ---
 
@@ -114,7 +123,7 @@ This roadmap outlines the planned development of **ExoAtlas**. It is intended to
 - Favorites
 - Planet comparison
 - Saved searches
-- Dark mode
+- Light theme option (the interface is dark-first)
 - User preferences
 
 **Deliverables**
@@ -164,6 +173,8 @@ This roadmap outlines the planned development of **ExoAtlas**. It is intended to
 These features are not part of the initial roadmap but may be implemented in future releases.
 
 - 🌌 3D Galaxy Map (otimist plan)
+- 🔭 Interactive sky viewer around each host star
+- 🪐 3D planetary system view
 - 🛰️ Telescope Explorer
 - ⭐ Star Catalog
 - 🌍 Habitable Zone Calculator

@@ -19,20 +19,22 @@ The project aims to provide an intuitive interface for exploring scientific data
 - Explore confirmed exoplanets
 - Search by different astronomical parameters
 - Compare planets and star systems
-- Visualize astronomical data
-- Provide a modern and intuitive interface
+- Visualize astronomical data, with planet and star visuals generated from the scientific data
+- Provide a modern, immersive and intuitive interface
 
 ---
 
-## Planned Technologies
+## Technologies
 
-- Laravel
-- PHP
-- PostgreSQL
-- Tailwind CSS
-- Livewire
-- Docker
-- REST API
+| Area | Technology | Status |
+|---|---|---|
+| Backend | Laravel 13, PHP 8.4 | In use |
+| Database | PostgreSQL 18 | In use |
+| Environment | Docker (custom Compose setup) | In use |
+| Styling and build | Tailwind CSS 4, Vite | In use |
+| Frontend | Inertia.js, Vue 3, TypeScript | Planned |
+| Visuals | Three.js (TresJS), SVG | Planned |
+| Public API | REST API | Planned |
 
 ---
 
@@ -125,6 +127,7 @@ Project documentation is available in the [`docs`](docs) directory.
 - [Database design](docs/database.md)
 - [NASA Exoplanet Archive API](docs/nasa-api.md)
 - [Docker environment](docs/docker.md)
+- [Frontend](docs/frontend.md)
 
 ---
 

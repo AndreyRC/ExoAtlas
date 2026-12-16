@@ -44,6 +44,7 @@ ExoAtlas aims to bridge this gap by providing a fast, accessible and visually in
 - Search planets using multiple scientific parameters.
 - Compare planetary systems.
 - Present scientific data in a clear and modern interface.
+- Deliver an immersive, visually impressive experience, with visuals generated from the scientific data (see [frontend.md](frontend.md)).
 - Build a maintainable and scalable software architecture.
 
 ---
@@ -55,6 +56,8 @@ The project is also intended to demonstrate practical experience with:
 - Laravel
 - PHP
 - REST APIs
+- Vue.js and TypeScript
+- Data visualization and WebGL
 - Database Design
 - Docker
 - Data Import Pipelines
@@ -74,6 +77,7 @@ The first public version will include:
 - Star details
 - NASA data synchronization
 - Responsive interface
+- Data-driven visuals: rendered planet, host star in its true colour, orbit diagram and size comparison
 
 ---
 
@@ -85,7 +89,7 @@ The following features are intentionally excluded from the MVP:
 - Social features
 - Mobile application
 - AI recommendations
-- 3D visualizations
+- 3D galaxy and star maps (per-planet 3D rendering is part of the MVP)
 - Community contributions
 
 These features may be considered in future releases.

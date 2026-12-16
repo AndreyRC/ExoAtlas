@@ -9,11 +9,11 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 7 — README local development guide (Sprint 1 environment work complete)
-- **Next task:** Task 8 — Frontend specification (documentation only)
-  - New `docs/frontend.md`: visual direction, Inertia + Vue 3 + TypeScript architecture, page map, data-driven visuals, MVP vs later, performance budget, accessibility.
-  - Update `vision.md`, `README.md` (Livewire → Inertia + Vue), `architecture.md`, `roadmap.md`.
-- **After that:** Task 9 — Frontend foundation (install Inertia + Vue 3 + TypeScript, minimal home page).
+- **Last completed task:** Task 8 — Frontend specification (`docs/frontend.md`)
+- **Next task:** Task 9 — Frontend foundation
+  - Install Inertia (Composer, in the container) and Vue 3, the Inertia Vue adapter, the Vite Vue plugin, TypeScript and `vue-tsc` (npm, on the host).
+  - Inertia middleware, root Blade template, Vite and TypeScript config, base layout, dark theme tokens, minimal Vue home page at `/`.
+  - Must meet the "Frontend Foundation: Acceptance Criteria" in `docs/frontend.md`.
 
 ### Remaining Sprint 1 plan
 
@@ -27,17 +27,17 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Done |
 | 6 | PostgreSQL test database `exoatlas_testing` | Done |
 | 7 | README local development section and status update | Done |
-| 8 | Frontend specification (`docs/frontend.md`) | Next |
-| 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Pending |
+| 8 | Frontend specification (`docs/frontend.md`) | Done |
+| 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Next |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
-### Approved upcoming direction: frontend
+### Frontend direction
 
-A visually impressive frontend is a primary project objective. Decided, not implemented yet:
+A visually impressive frontend is a primary project objective. The specification is [docs/frontend.md](docs/frontend.md): Inertia.js + Vue 3 + TypeScript, visuals generated from the scientific data (the NASA archive has no images), dark-first design, performance budget and accessibility rules.
 
-- **Stack:** Inertia.js + **Vue 3** + TypeScript, with Tailwind CSS 4 and Vite on the host. This replaces the Livewire plan in the README.
-- **Visuals are generated from scientific data**, because the NASA archive provides no images: a procedurally rendered planet (WebGL, Three.js via TresJS), the host star in its true blackbody colour, a to-scale orbit diagram with the habitable zone, size comparison with Earth and Jupiter, and charts. An embedded sky viewer and artist concepts come later, after licensing checks.
-- **Order:** finish Sprint 1 backend (Tasks 5–7) → frontend specification task (new `docs/frontend.md`; update `vision.md`, `README.md`, `architecture.md`, `roadmap.md`) → frontend foundation task (install Inertia + Vue, after approval) → domain models and NASA importer.
+- Generated visuals must be labelled as illustrations and must never invent missing values.
+- Derived scientific values (classification, habitable zone) are computed server-side; rendering happens client-side.
+- **Order:** frontend foundation (Task 9) → domain models and NASA importer → visuals in Sprint 3.
 
 ### Known open items
 
@@ -82,6 +82,8 @@ Specification: [docs/docker.md](docs/docker.md).
 - [docs/nasa-api.md](docs/nasa-api.md): NASA Exoplanet Archive TAP/ADQL integration notes.
 - [docs/roadmap.md](docs/roadmap.md): sprint roadmap.
 - [docs/vision.md](docs/vision.md): goals and MVP scope.
+- [docs/frontend.md](docs/frontend.md): frontend stack, page map, data-driven visuals, performance and accessibility.
+- [docs/docker.md](docs/docker.md): development environment.
 
 Keep the domain model independent of the NASA API structure. Do not assume planned features are implemented; check the code.
 

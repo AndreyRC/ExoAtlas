@@ -24,6 +24,7 @@ The application periodically synchronizes confirmed exoplanet data from the NASA
                  ┌──────────┴──────────┐
                  ▼                     ▼
           Web Interface          REST API
+     (Inertia.js + Vue 3)
 ```
 
 ---
@@ -67,7 +68,11 @@ Responsibilities include:
 
 ### Web Interface
 
-Provides a responsive interface for users to explore exoplanets.
+Provides a responsive, visually rich interface for users to explore exoplanets.
+
+Built with **Inertia.js, Vue 3 and TypeScript**. Laravel controllers return Inertia responses whose props are shaped by API Resources, the same resources the REST API will reuse. Derived scientific values (planet classification, habitable zone) are computed server-side; rendering (SVG and WebGL visuals) happens in the browser.
+
+See [frontend.md](frontend.md) for the full specification.
 
 ### REST API
 
@@ -83,4 +88,3 @@ Exposes selected application data for external integrations.
 - Performance
 - Clean architecture
 - API-first mindset
-```

@@ -1,0 +1,224 @@
+# Frontend Specification
+
+> **Status:** 📋 Approved direction. **Not implemented yet.**
+>
+> This document specifies the ExoAtlas user interface. The frontend foundation (Inertia.js + Vue 3 + TypeScript) is the next implementation step. The visuals described here are built later, once the domain models and the NASA importer provide real data (see [roadmap.md](roadmap.md)).
+
+---
+
+## Goals
+
+A visually impressive interface is a **primary objective** of ExoAtlas, alongside scientific accuracy.
+
+- Make every planet page feel unique and worth exploring.
+- Turn raw scientific parameters into visuals that non-specialists understand at a glance.
+- Never trade accuracy for spectacle: every visual is derived from, and traceable to, the data.
+- Stay fast and accessible on ordinary hardware.
+
+---
+
+## Key Constraint: The Data Has No Images
+
+The NASA Exoplanet Archive provides **numbers, not pictures**. Only a tiny fraction of exoplanets have ever been directly imaged, and the archive has no image field.
+
+ExoAtlas therefore **generates its visuals from the scientific parameters** (radius, mass, temperature, orbit, host star properties). Every planet gets a unique visual, including the thousands that have never been photographed.
+
+### Scientific honesty
+
+- Generated visuals are always labelled, for example: *"Illustration generated from measured parameters. Not an image of the planet."*
+- The underlying values, with units, are always shown next to the visual.
+- Missing values are shown as missing. Visuals degrade visibly (see [Missing data](#missing-data)) rather than inventing values.
+- Data is credited to the NASA Exoplanet Archive, as stated in [NOTICE.md](../NOTICE.md).
+
+---
+
+## Technology Stack
+
+| Concern | Choice | Reason |
+|---|---|---|
+| Page delivery | **Inertia.js** | Laravel keeps routing, controllers, validation and authorization. Vue renders pages without a separate API client or client-side router. |
+| UI framework | **Vue 3** (Composition API, `<script setup>`) | Approachable, well supported by Laravel and Inertia, with a mature 3D ecosystem through TresJS. |
+| Language | **TypeScript** | Typed page props and visual inputs catch data-shape mistakes early. Type-checked with `vue-tsc`. |
+| Styling | **Tailwind CSS 4** | Already installed. Design tokens live in the `@theme` block. |
+| Build | **Vite**, on the Windows host | Already installed (see [docker.md](docker.md)). |
+| 3D rendering | **Three.js via TresJS** | Declarative Three.js scenes as Vue components. Loaded only on pages that use it. |
+| 2D visuals | Hand-built **SVG** Vue components | Orbit diagrams and size comparisons need precise, scale-correct geometry. No library required. |
+| Charts | **To be decided in Sprint 4** | Candidates: Apache ECharts, Observable Plot. Chosen when the dashboard is specified. |
+
+**Rejected:** Livewire. Its interactivity runs through server round-trips, while ExoAtlas visuals (WebGL, animation, interactive charts) run entirely in the browser.
+
+---
+
+## Architecture
+
+```text
+ Browser                                Laravel (app container)
+┌────────────────────────────┐        ┌──────────────────────────────────┐
+│ Vue 3 page component        │◀──────│ Controller                       │
+│  ├─ Layout                  │ props │  └─ Inertia::render('Planets/    │
+│  ├─ UI components           │ (JSON)│        Show', [...])             │
+│  └─ Visual components       │       │ API Resource (shapes the props)  │
+│      (SVG, TresJS/WebGL)    │       │ Domain services (derived values) │
+└────────────────────────────┘        │ Eloquent models → PostgreSQL     │
+                                       └──────────────────────────────────┘
+```
+
+### Responsibilities
+
+- **Controllers** stay thin. They load data and return `Inertia::render()`.
+- **API Resources** (`JsonResource`) shape page props. The same resources are reused by the public REST API (Sprint 6), keeping the project API-first.
+- **Derived scientific values are computed server-side** in domain services: planet classification, temperature band, habitable zone limits. They are then available to filters, sorting and the REST API, and have a single tested implementation.
+- **Rendering-only mappings are computed client-side**: temperature to colour, sizes to pixels, camera and animation settings.
+
+### Directory layout
+
+```text
+resources/js/
+├── app.ts               # Inertia + Vue bootstrap
+├── Pages/               # One component per Inertia page (Home.vue, Planets/Index.vue, Planets/Show.vue, ...)
+├── Layouts/             # Shared page layouts
+├── Components/          # Reusable UI components (cards, data tables, filters, badges)
+├── Visuals/             # Data-driven visuals (PlanetRender, StarRender, OrbitDiagram, SizeComparison)
+├── composables/         # Shared Vue logic (reduced motion, WebGL support, visibility)
+├── lib/                 # Pure TypeScript functions (colour mapping, scales, formatting)
+└── types/               # TypeScript types for page props and domain data
+```
+
+---
+
+## Page Map
+
+| Page | Contents | Sprint |
+|---|---|---|
+| **Home** | Hero visual, search entry point, headline statistics, featured planets | 3 |
+| **Planet catalog** | Search, filters, sorting and pagination, all reflected in the URL query string so searches can be shared | 3 |
+| **Planet details** | Rendered planet, key facts, size comparison, orbit diagram, host star summary, discovery information, data source | 3 |
+| **Star / system details** | Rendered star in its true colour, system orbit diagram, list of planets | 3 |
+| **Dashboard** | Discovery timeline, discovery methods, size, temperature and distance distributions | 4 |
+| **Compare** | Side-by-side planets and systems | 5 |
+| **About / Data sources** | Project description, NASA Exoplanet Archive attribution, how the visuals are generated | 3 |
+
+---
+
+## Visual Catalog
+
+### Procedurally rendered planet (MVP)
+
+The headline element of the planet details page. A WebGL sphere whose appearance is derived from the data.
+
+| Input | Drives |
+|---|---|
+| Radius (Earth radii), or mass when radius is missing | Planet class: rocky, sub-Neptune, Neptune-like or gas giant. Rocky planets get continents and craters; gas planets get bands and storms. |
+| Equilibrium temperature | Palette and emission: icy, temperate, warm, hot, ultra-hot (glowing night side) |
+| Host star colour | Lighting colour |
+| Planet identifier | Seed for procedural noise, so a planet always looks the same |
+
+The class boundaries are **illustrative rendering categories, not a scientific taxonomy**. They are defined and tested in one server-side service, and documented on the About page.
+
+### Host star in its true colour (MVP)
+
+The star's effective temperature is converted to an approximate blackbody colour. Star size is shown relative to the Sun. Used on star pages and as the light source in planet renders.
+
+### Orbit diagram to scale (MVP)
+
+Top-down SVG diagram of the orbit, built from the semi-major axis and eccentricity, with the host star at a focus. When stellar luminosity and temperature are available, the **habitable zone** is shaded (conservative limits from Kopparapu et al.). The planet animates along its orbit at a speed proportional to its real orbital period. System pages show all known planets on the same scale.
+
+### Size comparison (MVP)
+
+SVG circles comparing the planet with Earth, Neptune and Jupiter, to scale.
+
+### Charts (Sprint 4)
+
+Discovery timeline, discovery methods, and size, temperature and distance distributions on the dashboard.
+
+### Later
+
+| Visual | Notes |
+|---|---|
+| Interactive sky viewer | Real telescope imagery around the host star's coordinates (for example Aladin Lite). Requires a licensing and attribution check. |
+| Artist concepts for famous planets | Only images with a clear licence, credited per image |
+| 3D system view | Planets orbiting in 3D |
+| 3D galaxy / star map | Out of scope for the MVP (see [vision.md](vision.md)) |
+
+### Missing data
+
+Many planets lack some parameters (for example mass or equilibrium temperature). Every visual defines its behaviour when an input is missing:
+
+- **Fall back** to a documented alternative where one is scientifically reasonable (for example, planet class from mass when radius is missing).
+- Otherwise **render a neutral version** with a visible "insufficient data" badge.
+- **Never invent** values. Missing values appear as "—" in fact tables.
+
+---
+
+## Design Direction
+
+- **Dark-first "deep space" theme.** Dark backgrounds let rendered stars and planets glow. A light theme can come later as a user preference (Sprint 5).
+- **Colour from the data.** The interface is mostly neutral. Strong colour comes from stars, planets and charts.
+- **Typography:** Instrument Sans (already configured in Vite), with tabular numerals for scientific values.
+- **Motion with purpose.** Orbits, gentle planet rotation and page transitions. Never decorative motion that hides information.
+- **Design tokens** (colours, spacing, radii, font sizes) defined once in Tailwind's `@theme`.
+
+---
+
+## Performance Budget
+
+Targets for production builds:
+
+| Metric | Target |
+|---|---|
+| JavaScript on pages without 3D | ≤ 150 KB gzipped |
+| 3D code (Three.js / TresJS) | Lazy-loaded only on pages with a 3D visual |
+| Largest Contentful Paint | < 2.5 s |
+| 3D render loop | Paused when off-screen or when the tab is hidden |
+| Device pixel ratio for WebGL | Capped at 2 |
+
+The page content (facts, tables, text) never waits for the 3D scene to load.
+
+---
+
+## Accessibility
+
+Target: **WCAG 2.2 level AA**.
+
+- Every visual has a **text equivalent**: the facts table on the same page, plus a descriptive label.
+- **`prefers-reduced-motion`** stops orbit animation and rotation and disables page transitions.
+- **No WebGL** (or WebGL failure): show a static 2D fallback of the planet instead of an empty area.
+- Full **keyboard navigation**, with visible focus states.
+- **Colour is never the only carrier of meaning.** Classes and temperature bands also have text labels.
+- Text contrast meets AA on the dark theme.
+
+---
+
+## Testing
+
+| Layer | Tooling |
+|---|---|
+| Inertia responses (page component and props) | Laravel feature tests with Inertia's `assertInertia` helpers |
+| Derived scientific values | PHP unit tests for the domain services |
+| Pure TypeScript functions (colour mapping, scales) | Vitest, introduced with the first visual |
+| Types | `vue-tsc` type check, run alongside the build |
+
+---
+
+## Frontend Foundation: Acceptance Criteria
+
+> ⏳ **Not met yet.** These criteria define when the upcoming frontend foundation task is complete.
+
+- [ ] Inertia.js (server and Vue adapter), Vue 3 and TypeScript are installed and configured.
+- [ ] The Vite configuration builds the Vue + TypeScript entry point.
+- [ ] `npm run build` succeeds.
+- [ ] The TypeScript type check (`vue-tsc`) succeeds.
+- [ ] `/` renders a minimal ExoAtlas home page through Inertia, with HTTP 200.
+- [ ] A base layout and the dark theme tokens exist.
+- [ ] The test suite passes, including a test asserting the home page Inertia component.
+- [ ] `composer validate` succeeds.
+
+---
+
+## Open Questions
+
+| Question | Decide when |
+|---|---|
+| Chart library (ECharts or Observable Plot) | Sprint 4 dashboard specification |
+| Server-side rendering (Inertia SSR) for shareable planet pages and SEO | Before the production release (Sprint 7) |
+| Interface languages (English only, or also Portuguese) | Before Sprint 3 |
