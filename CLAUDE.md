@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 12 — NASA field mapping specification (`docs/database.md`)
-- **Next task:** Task 13 — Planetary systems schema (see the plan below).
+- **Last completed task:** Task 13 — Planetary systems schema (`planetary_systems` table, model, factory, tests)
+- **Next task:** Task 14 — Stars schema (see the plan below).
 
 ### Sprint 1 plan
 
@@ -36,8 +36,8 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 | 10 | Dependency security review | `composer audit`; targeted updates within current major versions; report anything needing a major upgrade | Done |
 | 11 | Coding standards and CI | `pint.json`, ESLint + Prettier for Vue/TS, GitHub Actions (Pint, tests on PostgreSQL 18, type check, build) | Done |
 | 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Done |
-| 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Next |
-| 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Pending |
+| 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Done |
+| 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Next |
 | 15 | Exoplanets schema | Migration with search indexes, `Exoplanet` model, factory, tests | Pending |
 | 16 | NASA archive client | TAP/ADQL client on Laravel's HTTP client; timeouts, retries, errors; faked HTTP in tests | Pending |
 | 17 | Import service | `pscomppars` rows → systems, stars, planets; idempotent upserts; nulls kept; invalid rows logged and skipped | Pending |
@@ -69,7 +69,7 @@ A visually impressive frontend is a primary project objective. The specification
 
 ### Known open items
 
-- `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
+- `PlanetarySystem` has no `stars()` or `exoplanets()` relationships yet; they are added in Tasks 14 and 15.
 - Requests take about 1.2–5 s (test suite about 20 s) because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
 
 ## Workflow Rules
