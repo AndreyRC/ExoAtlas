@@ -171,11 +171,12 @@ The Vite dev server runs on the Windows host at `http://localhost:5173`. The exp
 2. Laravel's `@vite` directive reads `public/hot` and points the browser to the Vite dev server.
 3. The browser loads assets and receives hot reloads directly from `localhost:5173` on the host.
 
-Configuration to verify during implementation:
+Verified in Sprint 1, Task 9, with no extra Vite `server` configuration:
 
-- `APP_URL` must be `http://localhost:8000`, so the Laravel Vite plugin allows cross-origin requests from the application's origin.
-- If asset or hot-reload requests fail, the Vite `server` options in `vite.config.js` (`host`, `cors`, `hmr`) may need to be set explicitly to `localhost`.
+- `public/hot` contains `http://[::1]:5173`, and the page served by the container loads `@vite/client`, `app.ts`, `app.css` and the fonts from it.
+- The dev server answers with `Access-Control-Allow-Origin: http://localhost:8000`. This relies on `APP_URL` being `http://localhost:8000`.
 - `npm run build` writes production assets to `public/build`, which the container serves without the dev server.
+- Stop the dev server with `Ctrl+C`. If it is killed abruptly and `public/hot` is left behind, delete that file, otherwise pages keep loading assets from the stopped dev server.
 
 ---
 

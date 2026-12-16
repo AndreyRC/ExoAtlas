@@ -1,8 +1,8 @@
 # Frontend Specification
 
-> **Status:** 📋 Approved direction. **Not implemented yet.**
+> **Status:** 🏗️ Foundation implemented (Sprint 1, Task 9). **Visuals not implemented yet.**
 >
-> This document specifies the ExoAtlas user interface. The frontend foundation (Inertia.js + Vue 3 + TypeScript) is the next implementation step. The visuals described here are built later, once the domain models and the NASA importer provide real data (see [roadmap.md](roadmap.md)).
+> This document specifies the ExoAtlas user interface. The frontend foundation (Inertia.js + Vue 3 + TypeScript, base layout, theme tokens, home page) is in place. The visuals described here are built later, once the domain models and the NASA importer provide real data (see [roadmap.md](roadmap.md)).
 
 ---
 
@@ -72,17 +72,25 @@ ExoAtlas therefore **generates its visuals from the scientific parameters** (rad
 
 ### Directory layout
 
+Directory names are lowercase, following the Inertia v3 default (`resources/js/pages`) and Laravel's starter kits. Component files are PascalCase.
+
 ```text
 resources/js/
-├── app.ts               # Inertia + Vue bootstrap
-├── Pages/               # One component per Inertia page (Home.vue, Planets/Index.vue, Planets/Show.vue, ...)
-├── Layouts/             # Shared page layouts
-├── Components/          # Reusable UI components (cards, data tables, filters, badges)
-├── Visuals/             # Data-driven visuals (PlanetRender, StarRender, OrbitDiagram, SizeComparison)
+├── app.ts               # Inertia + Vue bootstrap (pages are lazy-loaded, one chunk each)
+├── pages/               # One component per Inertia page (Home.vue, Planets/Index.vue, Planets/Show.vue, ...)
+├── layouts/             # Shared page layouts (AppLayout.vue)
+├── components/          # Reusable UI components (cards, data tables, filters, badges)
+├── visuals/             # Data-driven visuals (PlanetRender, StarRender, OrbitDiagram, SizeComparison)
 ├── composables/         # Shared Vue logic (reduced motion, WebGL support, visibility)
 ├── lib/                 # Pure TypeScript functions (colour mapping, scales, formatting)
-└── types/               # TypeScript types for page props and domain data
+└── types/               # TypeScript types for page props and shared props (inertia.d.ts)
 ```
+
+### Toolchain notes
+
+- **TypeScript is pinned to 6.x** (`~6.0`). TypeScript 7 is the native rewrite and does not ship the JavaScript API that `vue-tsc` depends on. Revisit when `vue-tsc` supports it.
+- `npm run build` runs the type check (`vue-tsc --noEmit`) before `vite build`; `npm run type-check` runs it alone.
+- Shared props from `HandleInertiaRequests::share()` are typed in `resources/js/types/inertia.d.ts`.
 
 ---
 
@@ -202,16 +210,17 @@ Target: **WCAG 2.2 level AA**.
 
 ## Frontend Foundation: Acceptance Criteria
 
-> ⏳ **Not met yet.** These criteria define when the upcoming frontend foundation task is complete.
+> ✅ **All criteria met.** Verified on 2026-12-16 (Sprint 1, Task 9).
 
-- [ ] Inertia.js (server and Vue adapter), Vue 3 and TypeScript are installed and configured.
-- [ ] The Vite configuration builds the Vue + TypeScript entry point.
-- [ ] `npm run build` succeeds.
-- [ ] The TypeScript type check (`vue-tsc`) succeeds.
-- [ ] `/` renders a minimal ExoAtlas home page through Inertia, with HTTP 200.
-- [ ] A base layout and the dark theme tokens exist.
-- [ ] The test suite passes, including a test asserting the home page Inertia component.
-- [ ] `composer validate` succeeds.
+- [x] Inertia.js (server v3.8 and Vue adapter v3.11), Vue 3.5 and TypeScript 6.0 are installed and configured.
+- [x] The Vite configuration builds the Vue + TypeScript entry point.
+- [x] `npm run build` succeeds. Main bundle 64.6 KB gzipped (budget 150 KB); the home page is a separate 1 KB chunk.
+- [x] The TypeScript type check (`vue-tsc`) succeeds.
+- [x] `/` renders a minimal ExoAtlas home page through Inertia, with HTTP 200. Inertia XHR visits return JSON; stale asset versions get HTTP 409 as expected.
+- [x] A base layout and the dark theme tokens exist.
+- [x] The test suite passes, including a test asserting the home page Inertia component.
+- [x] `composer validate` succeeds.
+- [x] With `npm run dev` on the host, the page served by the container loads its assets from the Vite dev server, which allows the `http://localhost:8000` origin.
 
 ---
 

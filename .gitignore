@@ -10,6 +10,7 @@
 # Build artifacts and public symlinks
 /public/build
 /public/hot
+/public/fonts-manifest.dev.json
 /public/storage
 
 # Storage

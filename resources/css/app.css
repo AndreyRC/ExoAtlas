@@ -3,7 +3,37 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * ExoAtlas design tokens (dark-first "deep space" theme, see docs/frontend.md).
+ * Strong colour comes from the data (stars, planets, charts); the interface stays neutral.
+ */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Backgrounds and surfaces */
+    --color-space-950: #05060b;
+    --color-space-900: #0a0c16;
+    --color-space-800: #151a2b;
+    --color-space-700: #232a42;
+
+    /* Text */
+    --color-ink: #e8ebf5;
+    --color-ink-muted: #a3abc4;
+    --color-ink-faint: #5d6684;
+
+    /* Accents */
+    --color-starlight: #ffd29d;
+    --color-nebula: #8ea2ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

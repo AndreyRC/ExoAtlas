@@ -2,7 +2,7 @@
 
 > Explore and compare confirmed exoplanets using NASA public datasets.
 
-🚧 **Current Status:** Sprint 1 — Foundation. The Docker development environment with PostgreSQL is in place; data import and the user interface are not implemented yet.
+🚧 **Current Status:** Sprint 1 — Foundation. The Docker development environment with PostgreSQL and the Inertia + Vue frontend foundation are in place; the exoplanet data model, data import and catalog pages are not implemented yet.
 
 ---
 
@@ -32,7 +32,7 @@ The project aims to provide an intuitive interface for exploring scientific data
 | Database | PostgreSQL 18 | In use |
 | Environment | Docker (custom Compose setup) | In use |
 | Styling and build | Tailwind CSS 4, Vite | In use |
-| Frontend | Inertia.js, Vue 3, TypeScript | Planned |
+| Frontend | Inertia.js, Vue 3, TypeScript | In use (foundation) |
 | Visuals | Three.js (TresJS), SVG | Planned |
 | Public API | REST API | Planned |
 

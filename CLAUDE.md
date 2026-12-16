@@ -9,13 +9,12 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 8 — Frontend specification (`docs/frontend.md`)
-- **Next task:** Task 9 — Frontend foundation
-  - Install Inertia (Composer, in the container) and Vue 3, the Inertia Vue adapter, the Vite Vue plugin, TypeScript and `vue-tsc` (npm, on the host).
-  - Inertia middleware, root Blade template, Vite and TypeScript config, base layout, dark theme tokens, minimal Vue home page at `/`.
-  - Must meet the "Frontend Foundation: Acceptance Criteria" in `docs/frontend.md`.
+- **Last completed task:** Task 9 — Frontend foundation (Inertia v3 + Vue 3 + TypeScript, home page at `/`)
+- **Next task:** not yet defined. Recommended order:
+  1. Dependency security review: `composer audit` reports advisories in 14 packages, including 35 for `laravel/framework`. Update affected packages with targeted updates and run the tests.
+  2. Domain schema: `planetary_systems`, `stars`, `exoplanets` migrations and models, after verifying the `pscomppars` column mapping (`docs/database.md`).
 
-### Remaining Sprint 1 plan
+### Sprint 1 plan
 
 | # | Task | Status |
 |---|---|---|
@@ -28,7 +27,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 6 | PostgreSQL test database `exoatlas_testing` | Done |
 | 7 | README local development section and status update | Done |
 | 8 | Frontend specification (`docs/frontend.md`) | Done |
-| 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Next |
+| 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Done |
+| — | Dependency security review (`composer audit`) | Recommended next |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
 ### Frontend direction
@@ -37,12 +37,14 @@ A visually impressive frontend is a primary project objective. The specification
 
 - Generated visuals must be labelled as illustrations and must never invent missing values.
 - Derived scientific values (classification, habitable zone) are computed server-side; rendering happens client-side.
-- **Order:** frontend foundation (Task 9) → domain models and NASA importer → visuals in Sprint 3.
+- **Order:** frontend foundation (done) → domain models and NASA importer → visuals in Sprint 3.
+- Pages live in `resources/js/pages` (lowercase directories, Inertia v3 default). TypeScript is pinned to 6.x because `vue-tsc` does not support TypeScript 7.
+- Run `npm run build` (includes the type check) before checking pages served by the container; with `npm run dev`, a leftover `public/hot` after an abrupt stop must be deleted.
 
 ### Known open items
 
 - `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
-- `composer audit` reports security advisories in some dependencies. To be reviewed in a dedicated task.
+- `composer audit` reports security advisories in 14 packages (about 104 advisories, 35 in `laravel/framework`). Recommended as the next task.
 - Requests take about 1.2–5 s (test suite about 20 s) because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
 
 ## Workflow Rules
@@ -91,5 +93,6 @@ Keep the domain model independent of the NASA API structure. Do not assume plann
 
 - Laravel 13, PHP 8.4
 - PostgreSQL 18
-- Tailwind CSS 4, Vite (Inertia.js + Vue 3 + TypeScript planned, not installed yet)
+- Inertia.js v3, Vue 3, TypeScript 6 (`vue-tsc`)
+- Tailwind CSS 4, Vite 8
 - PHPUnit, running in the `app` container against PostgreSQL `exoatlas_testing`. `tests/TestCase.php` refuses any other database, so tests can never touch the development database.
