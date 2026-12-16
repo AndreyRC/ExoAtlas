@@ -7,6 +7,7 @@ use App\Enums\PlanetClass;
 use App\Enums\TemperatureBand;
 use App\Http\Presenters\ExoplanetPresenter;
 use App\Http\Requests\ExoplanetSearchRequest;
+use App\Models\Exoplanet;
 use App\Services\Catalog\ExoplanetSearch;
 use App\Services\Catalog\ExoplanetSort;
 use Inertia\Inertia;
@@ -28,6 +29,15 @@ class PlanetController extends Controller
                 'sorts' => self::labelled(ExoplanetSort::cases()),
                 ...$search->options(),
             ],
+        ]);
+    }
+
+    public function show(Exoplanet $exoplanet, ExoplanetPresenter $presenter): Response
+    {
+        $exoplanet->load(['star', 'planetarySystem.exoplanets']);
+
+        return Inertia::render('planets/Show', [
+            'planet' => $presenter->details($exoplanet),
         ]);
     }
 

@@ -114,7 +114,7 @@ Caveats are decided on the server (a calculated radius, a minimum mass, a limit)
 |---|---|---|
 | **Home** | Hero visual, search entry point, headline statistics, featured planets | 3 |
 | **Planet catalog** (`/planets`, implemented) | Search, filters, sorting and pagination, all reflected in the URL query string so searches can be shared | 3 |
-| **Planet details** | Rendered planet, key facts, size comparison, orbit diagram, host star summary, discovery information, data source | 3 |
+| **Planet details** (`/planets/{name}`, facts implemented; visuals in Task 28) | Rendered planet, key facts, size comparison, orbit diagram, host star summary, discovery information, data source | 3 |
 | **Star / system details** | Rendered star in its true colour, system orbit diagram, list of planets | 3 |
 | **Dashboard** | Discovery timeline, discovery methods, size, temperature and distance distributions | 4 |
 | **Compare** | Side-by-side planets and systems | 5 |

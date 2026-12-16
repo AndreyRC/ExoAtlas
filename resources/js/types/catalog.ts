@@ -50,3 +50,41 @@ export interface Paginated<T> {
     to: number | null;
     links: PaginationLink[];
 }
+
+export interface StarFacts {
+    name: string;
+    url: string;
+    /** Approximate black-body colour, or null without a temperature. */
+    colour: string | null;
+    spectral_type: string | null;
+    temperature: Measurement;
+    radius: Measurement;
+    mass: Measurement;
+    luminosity_log: number | null;
+    luminosity: Measurement;
+    metallicity: Measurement;
+    surface_gravity_log: Measurement;
+    age: Measurement;
+    identifiers: string[];
+}
+
+/** Habitable zone boundaries in AU (docs/science.md). */
+export interface HabitableZoneLimits {
+    optimistic_inner_au: number;
+    conservative_inner_au: number;
+    conservative_outer_au: number;
+    optimistic_outer_au: number;
+    is_estimate: boolean;
+}
+
+/** A planet as drawn in system views (orbit diagram, planet lists). */
+export interface OrbitingPlanet {
+    name: string;
+    url: string;
+    current?: boolean;
+    planet_class: Derived | null;
+    radius: Measurement;
+    semi_major_axis: Measurement;
+    eccentricity: number | null;
+    orbital_period_days: number | null;
+}
