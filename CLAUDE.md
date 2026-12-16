@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 18 — Import command (`php artisan exoatlas:import`); first real import on 2026-12-16: 6,477 planets, 4,868 systems and stars, 0 skipped
-- **Next task:** Task 19 — Scheduled synchronization (see the plan below).
+- **Last completed task:** Task 19 — Scheduled synchronization (`import_runs` table, daily import at 04:30 UTC, opt-in `scheduler` Compose service; planets missing from the archive are counted as stale, never auto-deleted). Tasks 10–19 complete.
+- **Next task:** to be planned — server-side derived scientific values (classification, temperature band, habitable zone), then Sprint 3.
 
 ### Sprint 1 plan
 
@@ -42,7 +42,7 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 | 16 | NASA archive client | TAP/ADQL client on Laravel's HTTP client; timeouts, retries, errors; faked HTTP in tests | Done |
 | 17 | Import service | `pscomppars` rows → systems, stars, planets; idempotent upserts; nulls kept; invalid rows logged and skipped | Done |
 | 18 | Import command and first real import | `php artisan exoatlas:import` with summary; first import into the development database with spot checks | Done |
-| 19 | Scheduled synchronization | `import_runs` table, scheduled import, scheduler in Docker documented | Next |
+| 19 | Scheduled synchronization | `import_runs` table, scheduled import, scheduler in Docker documented | Done |
 
 After these: server-side derived scientific values (classification, temperature band, habitable zone), then Sprint 3 (catalog pages and visuals).
 
@@ -100,7 +100,7 @@ Specification: [docs/docker.md](docs/docker.md).
 - Node.js and Vite run on the Windows host (`npm run dev`).
 - `DB_PASSWORD` must be set in `.env`; Compose refuses to start without it.
 - `docker compose down -v` permanently deletes the database volume. Never run it without explicit approval.
-- No Redis, queue worker or Node.js container at this stage.
+- No Redis, queue worker or Node.js container at this stage. The `scheduler` service (daily NASA import) is opt-in: `docker compose --profile scheduler up -d`.
 
 ## Architecture and Documentation
 

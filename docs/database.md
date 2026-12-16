@@ -243,8 +243,28 @@ These rules are implemented by `App\Services\Import\ExoplanetCatalogImporter` (q
 3. **Missing values** are stored as `NULL`. If NASA removes a value, the next import clears it. The exception is the 0/1 flags (detection flags, controversial, calculated): an empty flag is stored as `false`.
 4. **Host values for hosts with several planets:** for each stellar and system column, use the most frequent non-null value among the host's planets; ties are broken by the alphabetically first planet name. Deterministic, so repeated imports give the same result.
 5. **Validation:** a row is skipped and logged (warning, with the row number, planet and reason) when it has no `pl_name` or `hostname`, an unknown `pl_bmassprov`, a mass without `pl_bmassprov`, a value of the wrong type (text in a numeric column, a limit flag other than -1/0/1, a date that is not `YYYY-MM`), or a `pl_name` already seen in the same download. The rest of the import continues.
-6. **Sync tracking:** every imported row gets the import's `last_synced_at`. Planets that disappear from the archive (for example, retracted ones) are **not deleted automatically** in the MVP; the policy is decided with the scheduled synchronization (Task 19).
+6. **Sync tracking:** every imported row gets the import's `last_synced_at` (the run's start time). Planets that disappear from the archive are handled as described in [Synchronization](#synchronization).
 7. **CSV parsing:** pass the `escape` argument to `fgetcsv()` explicitly (PHP 8.4 deprecates the default).
+
+---
+
+## Synchronization
+
+- **Schedule:** `php artisan exoatlas:import` runs daily at 04:30 UTC through the Laravel scheduler, without overlapping runs. In Docker the scheduler is an opt-in service (see [docker.md](docker.md#scheduler-opt-in)). The command can also be run by hand at any time.
+- **Run log:** every run, scheduled or manual, writes one row to `import_runs`:
+
+  | Column | Meaning |
+  |---|---|
+  | `source` | `pscomppars` |
+  | `status` | `running`, `succeeded` or `failed` |
+  | `started_at`, `finished_at` | Run times; `started_at` is the `last_synced_at` given to imported rows |
+  | `rows_read`, `systems`, `stars`, `planets`, `planets_created` | Counts from the import |
+  | `stale_planets` | Planets in the database that this run did not see |
+  | `skipped_count`, `skipped_rows` | Invalid rows (JSON list with row number, planet and reason) |
+  | `error` | Failure message, for example the archive's error |
+
+  A run left as `running` was interrupted (for example, the container stopped).
+- **Planets that disappear from the archive** (retracted planets, or renamed ones) are **never deleted automatically**. Every run counts them as `stale_planets` (their `last_synced_at` is older than the run) and the command prints the count. Removing them is a manual decision. Reason: an archive hiccup that returns a partial table must never empty the catalogue, and a renamed planet should be reviewed rather than silently replaced. The interface may use `last_synced_at` to flag stale planets later.
 
 ---
 

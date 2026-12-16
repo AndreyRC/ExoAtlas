@@ -22,6 +22,20 @@ services:
       db:
         condition: service_healthy
 
+  # Laravel scheduler: runs the daily NASA import (routes/console.php).
+  # Opt-in, so a plain `docker compose up -d` never calls NASA on its own:
+  #   docker compose --profile scheduler up -d
+  scheduler:
+    image: exoatlas-app:dev
+    profiles: ["scheduler"]
+    init: true
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:18-alpine
     environment:

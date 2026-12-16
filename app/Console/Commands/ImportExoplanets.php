@@ -2,13 +2,25 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\ImportRunStatus;
+use App\Models\Exoplanet;
+use App\Models\ImportRun;
 use App\Services\Import\ExoplanetCatalogImporter;
 use App\Services\Import\ImportResult;
 use App\Services\Nasa\ExoplanetArchiveException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
+use Throwable;
 
+/**
+ * Imports `pscomppars` and records the run in `import_runs`. Runs daily
+ * through the scheduler (routes/console.php) and can be run by hand.
+ *
+ * Planets that the archive no longer lists are never deleted here: they are
+ * counted as stale, and removing them is a manual decision.
+ */
 #[Signature('exoatlas:import')]
 #[Description('Import confirmed exoplanets from the NASA Exoplanet Archive (pscomppars)')]
 class ImportExoplanets extends Command
@@ -22,25 +34,59 @@ class ImportExoplanets extends Command
     {
         $this->components->info('Importing confirmed exoplanets from the NASA Exoplanet Archive.');
 
-        $started = microtime(true);
+        // Whole seconds, so the value compares equal after a round trip through the database.
+        $startedAt = Carbon::now()->startOfSecond();
+        $run = ImportRun::create([
+            'source' => 'pscomppars',
+            'status' => ImportRunStatus::Running,
+            'started_at' => $startedAt,
+        ]);
+
         $result = null;
 
         try {
-            $this->components->task('Downloading and importing pscomppars', function () use ($importer, &$result): void {
-                $result = $importer->import();
+            $this->components->task('Downloading and importing pscomppars', function () use ($importer, $startedAt, &$result): void {
+                $result = $importer->import($startedAt);
             });
-        } catch (ExoplanetArchiveException $exception) {
+        } catch (Throwable $exception) {
+            $run->update([
+                'status' => ImportRunStatus::Failed,
+                'finished_at' => Carbon::now(),
+                'error' => $exception->getMessage(),
+            ]);
+
+            if (! $exception instanceof ExoplanetArchiveException) {
+                throw $exception;
+            }
+
             $this->components->error($exception->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->summary($result, microtime(true) - $started);
+        $stale = Exoplanet::query()
+            ->where(fn ($query) => $query->whereNull('last_synced_at')->orWhere('last_synced_at', '<', $startedAt))
+            ->count();
+
+        $run->update([
+            'status' => ImportRunStatus::Succeeded,
+            'finished_at' => Carbon::now(),
+            'rows_read' => $result->rowsRead,
+            'systems' => $result->systems,
+            'stars' => $result->stars,
+            'planets' => $result->planets,
+            'planets_created' => $result->planetsCreated,
+            'stale_planets' => $stale,
+            'skipped_count' => count($result->skipped),
+            'skipped_rows' => $result->skipped,
+        ]);
+
+        $this->summary($result, $stale, $startedAt->diffInSeconds($run->finished_at));
 
         return self::SUCCESS;
     }
 
-    private function summary(ImportResult $result, float $seconds): void
+    private function summary(ImportResult $result, int $stale, float $seconds): void
     {
         $this->newLine();
         $this->components->twoColumnDetail('Rows read', number_format($result->rowsRead));
@@ -53,6 +99,7 @@ class ImportExoplanets extends Command
             number_format($result->planetsUpdated()),
         ));
         $this->components->twoColumnDetail('Skipped rows', number_format(count($result->skipped)));
+        $this->components->twoColumnDetail('Stale planets (no longer in the archive, kept)', number_format($stale));
         $this->components->twoColumnDetail('Duration', sprintf('%.1f s', $seconds));
 
         if ($result->skipped === []) {

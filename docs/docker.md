@@ -57,6 +57,20 @@ ExoAtlas will use a custom Docker Compose setup rather than Laravel Sail.
 |---|---|---|---|
 | `app` | Built from a project Dockerfile, based on the official PHP 8.4 Alpine CLI image | Runs Laravel, Composer and Artisan | `http://localhost:8000` |
 | `db` | `postgres:18-alpine` | Stores application data | `127.0.0.1:5432` only |
+| `scheduler` (opt-in) | Same image as `app` | Runs `php artisan schedule:work`, which starts the daily NASA import | None |
+
+### Scheduler (opt-in)
+
+The Laravel scheduler runs the NASA import daily at 04:30 UTC (`routes/console.php`). It runs in its own `scheduler` service, which belongs to the Compose profile `scheduler`, so a plain `docker compose up -d` never calls the NASA archive on its own.
+
+```powershell
+docker compose --profile scheduler up -d      # start app, db and the scheduler
+docker compose exec app php artisan schedule:list   # show scheduled tasks and the next run
+docker compose logs -f scheduler              # follow the scheduler
+docker compose --profile scheduler down       # stop everything, including the scheduler
+```
+
+Every import, scheduled or manual, is recorded in the `import_runs` table (see [database.md](database.md#synchronization)). The scheduler service does not survive a host reboot unless Docker Desktop starts with Windows.
 
 ### Networking
 
