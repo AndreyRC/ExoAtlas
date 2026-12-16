@@ -38,4 +38,15 @@ abstract class TestCase extends BaseTestCase
 
         return $app;
     }
+
+    /**
+     * Feature tests assert server responses, not compiled frontend assets,
+     * so they must not depend on `npm run build` having been run.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
 }

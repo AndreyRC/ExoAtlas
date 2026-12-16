@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 10 — Dependency security review (104 advisories → 0, no major version changes; Laravel 13.48)
-- **Next task:** Task 11 — Coding standards and CI (see the plan below).
+- **Last completed task:** Task 11 — Coding standards and CI (Pint, ESLint, Prettier, GitHub Actions)
+- **Next task:** Task 12 — NASA field mapping specification (see the plan below).
 
 ### Sprint 1 plan
 
@@ -34,8 +34,8 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 | # | Task | Summary | Status |
 |---|---|---|---|
 | 10 | Dependency security review | `composer audit`; targeted updates within current major versions; report anything needing a major upgrade | Done |
-| 11 | Coding standards and CI | `pint.json`, ESLint + Prettier for Vue/TS, GitHub Actions (Pint, tests on PostgreSQL 18, type check, build) | Next |
-| 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Pending |
+| 11 | Coding standards and CI | `pint.json`, ESLint + Prettier for Vue/TS, GitHub Actions (Pint, tests on PostgreSQL 18, type check, build) | Done |
+| 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Next |
 | 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Pending |
 | 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Pending |
 | 15 | Exoplanets schema | Migration with search indexes, `Exoplanet` model, factory, tests | Pending |
@@ -68,7 +68,6 @@ A visually impressive frontend is a primary project objective. The specification
 ### Known open items
 
 - `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
-- `app/Models/PlanetarySystem.php` has CRLF line endings and no final newline (Pint `line_ending`); fixed when Task 13 rewrites the model.
 - Requests take about 1.2–5 s (test suite about 20 s) because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
 
 ## Workflow Rules
@@ -81,7 +80,8 @@ This project follows a Spec-Driven Development workflow with small, reviewable s
 - Before starting a task, check that the working tree is clean. If it is not, stop and report.
 - Only modify the files within the task's scope. Mention related issues instead of fixing them.
 - Ask before installing packages, pulling images, running migrations or doing anything destructive.
-- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`).
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `ci:`).
+- Before reporting a task, run the checks CI runs: `composer lint:check` and `php artisan test` in the container; `npm run lint`, `npm run format:check` and `npm run build` on the host.
 
 ## Development Environment
 

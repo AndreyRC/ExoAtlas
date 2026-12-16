@@ -1,5 +1,7 @@
 # 🌌 ExoAtlas
 
+[![CI](https://github.com/AndreyRC/ExoAtlas/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreyRC/ExoAtlas/actions/workflows/ci.yml)
+
 > Explore and compare confirmed exoplanets using NASA public datasets.
 
 🚧 **Current Status:** Sprint 1 — Foundation. The Docker development environment with PostgreSQL and the Inertia + Vue frontend foundation are in place; the exoplanet data model, data import and catalog pages are not implemented yet.
@@ -114,6 +116,17 @@ docker compose exec app php artisan test
 ```
 
 Tests run against a separate `exoatlas_testing` PostgreSQL database and refuse to run against the development database.
+
+### Code quality
+
+| Check | Command |
+|---|---|
+| PHP code style (Pint) | `docker compose exec app composer lint:check` (fix with `composer lint`) |
+| Lint Vue and TypeScript (ESLint) | `npm run lint` (fix with `npm run lint:fix`) |
+| Formatting (Prettier) | `npm run format:check` (fix with `npm run format`) |
+| Type check | `npm run type-check` |
+
+GitHub Actions runs all of these, the security audits (`composer audit`, `npm audit`), the test suite against PostgreSQL 18 and the production build on every push to `main` and on every pull request ([workflow](.github/workflows/ci.yml)).
 
 ---
 
