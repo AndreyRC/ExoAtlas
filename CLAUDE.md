@@ -9,11 +9,10 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 5 — Docker verification run (all acceptance criteria in `docs/docker.md` met; default migrations ran on PostgreSQL 18.7)
-- **Next task:** Task 6 — PostgreSQL test database
-  - Create `exoatlas_testing`: an init script in `docker/postgres/init/` for fresh volumes, plus a one-off creation for the existing volume (no data loss).
-  - Point `phpunit.xml` at `pgsql` / `exoatlas_testing`.
-  - Add a guard in `tests/TestCase.php` that aborts if the database is not `exoatlas_testing`.
+- **Last completed task:** Task 6 — PostgreSQL test database (`exoatlas_testing`, guard in `tests/TestCase.php`)
+- **Next task:** Task 7 — README local development guide
+  - Prerequisites, first setup (`.env`, `DB_PASSWORD`, `up`, `composer install`, `key:generate`, `migrate`), daily commands, tests, Vite.
+  - Update the project status from "Planning Phase" to Sprint 1.
 
 ### Remaining Sprint 1 plan
 
@@ -25,8 +24,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 3 | Docker Compose environment | Done |
 | 4 | PostgreSQL as default connection (`.env.example`) | Done |
 | 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Done |
-| 6 | PostgreSQL test database `exoatlas_testing` | Next |
-| 7 | README local development section and status update | Pending |
+| 6 | PostgreSQL test database `exoatlas_testing` | Done |
+| 7 | README local development section and status update | Next |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
 ### Approved upcoming direction: frontend
@@ -88,4 +87,4 @@ Keep the domain model independent of the NASA API structure. Do not assume plann
 - Laravel 13, PHP 8.4
 - PostgreSQL 18
 - Tailwind CSS 4, Vite (Inertia.js + Vue 3 + TypeScript planned, not installed yet)
-- PHPUnit (tests currently use SQLite in-memory; moving to PostgreSQL `exoatlas_testing` in Task 6)
+- PHPUnit, running in the `app` container against PostgreSQL `exoatlas_testing`. `tests/TestCase.php` refuses any other database, so tests can never touch the development database.

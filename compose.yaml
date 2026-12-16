@@ -34,6 +34,8 @@ services:
     volumes:
       # PostgreSQL 18+ stores data in a versioned subdirectory of this path.
       - exoatlas-pgdata:/var/lib/postgresql
+      # Runs only when the data volume is first initialized (creates exoatlas_testing).
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s

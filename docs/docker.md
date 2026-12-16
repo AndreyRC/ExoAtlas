@@ -5,7 +5,7 @@
 > This document specifies the local development environment for ExoAtlas.
 > It is implemented by [`docker/php/Dockerfile`](../docker/php/Dockerfile) and [`compose.yaml`](../compose.yaml).
 > See [Acceptance Criteria](#acceptance-criteria) for the verification results.
-> The PostgreSQL test database is still planned (see [Database Testing Strategy](#database-testing-strategy)).
+> Tests run against a separate PostgreSQL database (see [Database Testing Strategy](#database-testing-strategy)).
 
 ---
 
@@ -181,13 +181,34 @@ Configuration to verify during implementation:
 
 ## Database Testing Strategy
 
-**Approved decision (implementation deferred to a later task):**
+**Implemented (Sprint 1, Task 6).**
 
 - **Development** uses the `exoatlas` PostgreSQL database.
-- **Automated tests** will use a separate **`exoatlas_testing`** database on the same PostgreSQL service.
+- **Automated tests** use a separate **`exoatlas_testing`** database on the same PostgreSQL service.
 - The test configuration must **never** be able to run destructive operations (such as `RefreshDatabase`, `migrate:fresh` or truncation) against the development database.
 
-**Current state:** tests still use SQLite in-memory, as configured in `phpunit.xml`. This document does not change that. The switch to `exoatlas_testing` will happen in a dedicated task.
+### How it works
+
+| Piece | Role |
+|---|---|
+| [`docker/postgres/init/01-create-testing-database.sql`](../docker/postgres/init/01-create-testing-database.sql) | Mounted at `/docker-entrypoint-initdb.d`. Creates `exoatlas_testing` when a **new, empty** volume is initialized. |
+| [`phpunit.xml`](../phpunit.xml) | Forces `DB_CONNECTION=pgsql` and `DB_DATABASE=exoatlas_testing` (`force="true"`, so no other environment value can override them). Host, port and credentials come from `.env`. |
+| [`tests/TestCase.php`](../tests/TestCase.php) | **Safety guard.** Aborts the test run if the configured database is not `exoatlas_testing`. It runs in `createApplication()`, before traits such as `RefreshDatabase` touch the database. |
+| [`tests/Feature/TestingDatabaseTest.php`](../tests/Feature/TestingDatabaseTest.php) | Confirms the suite really runs on PostgreSQL `exoatlas_testing` and that migrations apply there. |
+
+### Running the tests
+
+```powershell
+docker compose exec app php artisan test
+```
+
+### Existing volumes
+
+The init script only runs when the volume is first created. A volume created before this script existed does not have the testing database. Create it once, without affecting development data:
+
+```powershell
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" exoatlas_testing'
+```
 
 ---
 
@@ -250,4 +271,3 @@ These are qualitative guidelines. No machine-specific limits are set at this sta
 - Queue worker container
 - Production images and deployment configuration
 - `.wslconfig` changes
-- PostgreSQL testing database (planned for a later task)
