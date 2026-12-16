@@ -86,7 +86,10 @@ docker compose run --rm app php artisan key:generate
 docker compose up -d
 docker compose exec app php artisan migrate
 
-# 6. Install frontend dependencies
+# 6. Import the exoplanet catalogue from the NASA Exoplanet Archive (about 2.3 MB, under a minute)
+docker compose exec app php artisan exoatlas:import
+
+# 7. Install frontend dependencies
 npm install
 ```
 
@@ -102,6 +105,7 @@ Open [http://localhost:8000](http://localhost:8000).
 | Stop the environment (data is kept) | `docker compose down` |
 | Run Artisan commands | `docker compose exec app php artisan <command>` |
 | Run Composer | `docker compose exec app composer <command>` |
+| Update the data from NASA (safe to repeat) | `docker compose exec app php artisan exoatlas:import` |
 | Follow application logs | `docker compose logs -f app` |
 | Start the Vite dev server | `npm run dev` |
 | Build frontend assets | `npm run build` |

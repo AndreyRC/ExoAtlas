@@ -1,6 +1,6 @@
 # ExoAtlas Database Design
 
-> **Status:** ✅ Schema implemented (Tasks 13–15): `planetary_systems`, `stars` and `exoplanets` tables with models, factories and tests. Import service implemented (Task 17); no command or real import yet (Task 18).
+> **Status:** ✅ Schema implemented (Tasks 13–15): `planetary_systems`, `stars` and `exoplanets` tables with models, factories and tests. Imported with `php artisan exoatlas:import` (Tasks 16–18). First import on 2026-12-16: 6,477 planets, 4,868 systems and stars, no skipped rows, about 6 s; development database about 14 MB.
 >
 > The mapping below was verified against the NASA Exoplanet Archive on 2026-12-16, using the archive's `TAP_SCHEMA` metadata and the real `pscomppars` data. The migrations in Tasks 13–15 implement it.
 
