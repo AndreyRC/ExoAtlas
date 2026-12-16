@@ -10,7 +10,7 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
 - **Last completed task:** Task 29 — Home and About pages (statistics, search, shortcuts, famous and recent planets; data source, NASA acknowledgement, how values and visuals are derived). Tasks 20–29 complete.
-- **Next task:** to be planned — WebGL planet render and true-colour star visuals, then Sprint 4 (dashboard).
+- **Next task:** Task 30 — Search understands full star names (see the Sprint 3 plan, continued, below).
 
 ### Sprint 1 plan
 
@@ -61,7 +61,19 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 | 28 | Size comparison and orbit diagram | SVG: planet vs Earth, Neptune, Jupiter; orbit to scale with habitable zone and animated planet | Done |
 | 29 | Home and About pages | Hero, search entry, headline statistics, featured planets; NASA attribution and how visuals are made | Done |
 
-After these: WebGL planet render (TresJS) and a richer star render, then Sprint 4 (dashboard).
+### Sprint 3 plan, continued: Tasks 30–34
+
+Better search (30–31), 3D planets (32–33), polish (34). Run in order. Needs the maintainer's approval before starting: the `pg_trgm` extension (Task 31) and the `three` / `@tresjs/core` packages (Task 32).
+
+| # | Task | Summary | Status |
+|---|---|---|---|
+| 30 | Search understands full star names | Constellation names → IAU codes (Ceti → Cet), Greek letters → NASA forms (epsilon → eps); also match star names and catalogue IDs (HD, HIP, TIC, Gaia) | Next |
+| 31 | Helpful empty results | Solar System names explained with an Earth-like link; "did you mean" suggestions (`pg_trgm`); clear filters | Pending |
+| 32 | 3D foundation | Three.js + TresJS loaded only on planet pages; WebGL detection with SVG fallback; performance budget | Pending |
+| 33 | 3D planet render | Procedural sphere from the data: class look, temperature palette, ultra-hot glow, star-coloured light, seeded by name, labelled as illustration | Pending |
+| 34 | Mobile and accessibility pass | Mobile navigation, small-screen layouts, loading states, keyboard, screen reader and contrast checks | Pending |
+
+After these: Sprint 4 (dashboard).
 
 ### NASA data model (verified 2026-12-16)
 
