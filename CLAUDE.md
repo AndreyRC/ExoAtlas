@@ -10,9 +10,7 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 
 - **Sprint:** 1 — Foundation
 - **Last completed task:** Task 9 — Frontend foundation (Inertia v3 + Vue 3 + TypeScript, home page at `/`)
-- **Next task:** not yet defined. Recommended order:
-  1. Dependency security review: `composer audit` reports advisories in 14 packages, including 35 for `laravel/framework`. Update affected packages with targeted updates and run the tests.
-  2. Domain schema: `planetary_systems`, `stars`, `exoplanets` migrations and models, after verifying the `pscomppars` column mapping (`docs/database.md`).
+- **Next task:** Task 10 — Dependency security review (see the plan below).
 
 ### Sprint 1 plan
 
@@ -28,8 +26,34 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 7 | README local development section and status update | Done |
 | 8 | Frontend specification (`docs/frontend.md`) | Done |
 | 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Done |
-| — | Dependency security review (`composer audit`) | Recommended next |
-| — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
+
+### Sprints 1–2 plan: Tasks 10–19
+
+Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each other.
+
+| # | Task | Summary | Status |
+|---|---|---|---|
+| 10 | Dependency security review | `composer audit`; targeted updates within current major versions; report anything needing a major upgrade | Next |
+| 11 | Coding standards and CI | `pint.json`, ESLint + Prettier for Vue/TS, GitHub Actions (Pint, tests on PostgreSQL 18, type check, build) | Pending |
+| 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Pending |
+| 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Pending |
+| 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Pending |
+| 15 | Exoplanets schema | Migration with search indexes, `Exoplanet` model, factory, tests | Pending |
+| 16 | NASA archive client | TAP/ADQL client on Laravel's HTTP client; timeouts, retries, errors; faked HTTP in tests | Pending |
+| 17 | Import service | `pscomppars` rows → systems, stars, planets; idempotent upserts; nulls kept; invalid rows logged and skipped | Pending |
+| 18 | Import command and first real import | `php artisan exoatlas:import` with summary; first import into the development database with spot checks | Pending |
+| 19 | Scheduled synchronization | `import_runs` table, scheduled import, scheduler in Docker documented | Pending |
+
+After these: server-side derived scientific values (classification, temperature band, habitable zone), then Sprint 3 (catalog pages and visuals).
+
+### NASA data findings (measured 2026-12-16, input for Task 12)
+
+- `pscomppars`: 6,477 planets around 4,868 host stars, 400 columns. `ps`: 40,428 parameter solutions for the same 6,477 planets.
+- Planned 34 columns: 1.7 MB as CSV (prefer CSV over JSON, 4.6 MB), about 3 s to download. The three planned tables measured about 4.7 MB with indexes.
+- **Mass:** `pl_masse` (true mass) is filled for only 39% of planets. Use `pl_bmasse` ("best mass": true mass, or minimum mass M·sin i when the true mass is unknown) and record which kind each value is (`pl_bmassprov`), so the interface can label minimum masses.
+- **Radius:** filled for 99% of planets, but many values are calculated by NASA from the mass, not measured. Keep the provenance (`pl_rade_reflink` / calculated flag) so the interface can label estimated radii.
+- Equilibrium temperature and semi-major axis are each filled for 92% of planets.
+- ADQL runs on Oracle: avoid reserved words such as `rows` as column aliases.
 
 ### Frontend direction
 
@@ -44,7 +68,7 @@ A visually impressive frontend is a primary project objective. The specification
 ### Known open items
 
 - `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
-- `composer audit` reports security advisories in 14 packages (about 104 advisories, 35 in `laravel/framework`). Recommended as the next task.
+- `composer audit` reports security advisories in 14 packages (about 104 advisories, 35 in `laravel/framework`). Task 10.
 - Requests take about 1.2–5 s (test suite about 20 s) because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
 
 ## Workflow Rules
