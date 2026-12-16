@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'nasa_exoplanet_archive' => [
+        'url' => env('NASA_EXOPLANET_ARCHIVE_URL', 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync'),
+        'timeout' => (int) env('NASA_EXOPLANET_ARCHIVE_TIMEOUT', 120),
+        'connect_timeout' => (int) env('NASA_EXOPLANET_ARCHIVE_CONNECT_TIMEOUT', 10),
+        'retries' => (int) env('NASA_EXOPLANET_ARCHIVE_RETRIES', 2),
+        'retry_sleep_ms' => (int) env('NASA_EXOPLANET_ARCHIVE_RETRY_SLEEP_MS', 2000),
+    ],
+
 ];

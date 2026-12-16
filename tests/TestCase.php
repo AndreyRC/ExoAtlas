@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -42,11 +43,14 @@ abstract class TestCase extends BaseTestCase
     /**
      * Feature tests assert server responses, not compiled frontend assets,
      * so they must not depend on `npm run build` having been run.
+     *
+     * Outgoing HTTP must be faked: the suite never calls the NASA archive.
      */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutVite();
+        Http::preventStrayRequests();
     }
 }

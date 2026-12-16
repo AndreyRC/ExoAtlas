@@ -209,6 +209,38 @@ The Laravel implementation will be divided into a NASA client
 responsible for communication with the archive and an import service
 responsible for transforming and persisting the returned data.
 
+## NASA Client (implemented)
+
+`App\Services\Nasa\ExoplanetArchiveClient::query(string $adql)` sends a
+synchronous TAP request (`GET /TAP/sync?query=...&format=csv`) and
+returns the rows as associative arrays of strings, keyed by column name.
+Empty values become `null`. The client only transports data; mapping
+rows to the domain model belongs to the import service.
+
+Behaviour:
+
+-   **Errors:** a rejected query comes back as a VOTable with
+    `<INFO name="QUERY_STATUS" value="ERROR">` (HTTP 400, verified with
+    an Oracle error). The client throws `ExoplanetArchiveException` with
+    the archive's message. A VOTable with HTTP 200 is treated the same way.
+-   **Retries:** connection failures, HTTP 429 and HTTP 5xx are retried.
+    Query errors (other 4xx) are not.
+-   **CSV:** parsed as RFC 4180 (`fgetcsv` with `escape: ''`). A row with
+    the wrong number of fields aborts the query.
+-   **Tests:** `Http::preventStrayRequests()` runs for every test, so the
+    suite can never call the archive.
+
+Settings in `config/services.php` (`nasa_exoplanet_archive`), all
+optional in `.env`:
+
+  Variable                                  Default
+  ----------------------------------------- ------------------------------------------------------
+  `NASA_EXOPLANET_ARCHIVE_URL`              `https://exoplanetarchive.ipac.caltech.edu/TAP/sync`
+  `NASA_EXOPLANET_ARCHIVE_TIMEOUT`          `120` seconds
+  `NASA_EXOPLANET_ARCHIVE_CONNECT_TIMEOUT`  `10` seconds
+  `NASA_EXOPLANET_ARCHIVE_RETRIES`          `2` (3 attempts in total)
+  `NASA_EXOPLANET_ARCHIVE_RETRY_SLEEP_MS`   `2000`
+
 ## Initial Architecture Decisions
 
 Current decisions:
