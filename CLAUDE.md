@@ -29,6 +29,14 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 7 | README local development section and status update | Pending |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
+### Approved upcoming direction: frontend
+
+A visually impressive frontend is a primary project objective. Decided, not implemented yet:
+
+- **Stack:** Inertia.js + **Vue 3** + TypeScript, with Tailwind CSS 4 and Vite on the host. This replaces the Livewire plan in the README.
+- **Visuals are generated from scientific data**, because the NASA archive provides no images: a procedurally rendered planet (WebGL, Three.js via TresJS), the host star in its true blackbody colour, a to-scale orbit diagram with the habitable zone, size comparison with Earth and Jupiter, and charts. An embedded sky viewer and artist concepts come later, after licensing checks.
+- **Order:** finish Sprint 1 backend (Tasks 5–7) → frontend specification task (new `docs/frontend.md`; update `vision.md`, `README.md`, `architecture.md`, `roadmap.md`) → frontend foundation task (install Inertia + Vue, after approval) → domain models and NASA importer.
+
 ### Known open items
 
 - `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
@@ -79,5 +87,5 @@ Keep the domain model independent of the NASA API structure. Do not assume plann
 
 - Laravel 13, PHP 8.4
 - PostgreSQL 18
-- Tailwind CSS 4, Vite
+- Tailwind CSS 4, Vite (Inertia.js + Vue 3 + TypeScript planned, not installed yet)
 - PHPUnit (tests currently use SQLite in-memory; moving to PostgreSQL `exoatlas_testing` in Task 6)
