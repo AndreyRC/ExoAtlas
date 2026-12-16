@@ -9,11 +9,11 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 3 — Docker Compose environment (`compose.yaml`)
-- **Next task:** Task 4 — Configure PostgreSQL as the default connection
-  - Update `.env.example`: `APP_NAME=ExoAtlas`, `APP_URL=http://localhost:8000`, `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE=exoatlas`, `DB_USERNAME=exoatlas`, empty `DB_PASSWORD`.
-  - The developer sets their own `DB_PASSWORD` in the local `.env`.
-  - First real `docker compose up` creates the `exoatlas-pgdata` volume. Migrations run only after approval.
+- **Last completed task:** Task 4 — PostgreSQL as the default connection (`.env.example`)
+- **Next task:** Task 5 — Verification run
+  - Prerequisites: the developer sets their own `DB_PASSWORD` in the local `.env`, and Docker Desktop is running.
+  - First real `docker compose up` creates the `exoatlas-pgdata` volume with those credentials.
+  - Run migrations (only after approval) and check the acceptance criteria in `docs/docker.md`.
 
 ### Remaining Sprint 1 plan
 
@@ -23,8 +23,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 1 | Docker specification (`docs/docker.md`) | Done |
 | 2 | PHP 8.4 application image | Done |
 | 3 | Docker Compose environment | Done |
-| 4 | PostgreSQL as default connection (`.env.example`) | Next |
-| 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Pending |
+| 4 | PostgreSQL as default connection (`.env.example`) | Done |
+| 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Next |
 | 6 | PostgreSQL test database `exoatlas_testing` | Pending |
 | 7 | README local development section and status update | Pending |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
