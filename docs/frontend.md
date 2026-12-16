@@ -77,7 +77,7 @@ Directory names are lowercase, following the Inertia v3 default (`resources/js/p
 ```text
 resources/js/
 ├── app.ts               # Inertia + Vue bootstrap (pages are lazy-loaded, one chunk each)
-├── pages/               # One component per Inertia page (Home.vue, Planets/Index.vue, Planets/Show.vue, ...)
+├── pages/               # One component per Inertia page (Home.vue, planets/Index.vue, planets/Show.vue, ...)
 ├── layouts/             # Shared page layouts (AppLayout.vue)
 ├── components/          # Reusable UI components (cards, data tables, filters, badges)
 ├── visuals/             # Data-driven visuals (PlanetRender, StarRender, OrbitDiagram, SizeComparison)
@@ -91,6 +91,20 @@ resources/js/
 - **TypeScript is pinned to 6.x** (`~6.0`). TypeScript 7 is the native rewrite and does not ship the JavaScript API that `vue-tsc` depends on. Revisit when `vue-tsc` supports it.
 - `npm run build` runs the type check (`vue-tsc --noEmit`) before `vite build`; `npm run type-check` runs it alone.
 - Shared props from `HandleInertiaRequests::share()` are typed in `resources/js/types/inertia.d.ts`.
+
+### Shared building blocks
+
+| Piece | Purpose |
+|---|---|
+| `types/catalog.ts` | Data shapes sent by the server: `Measurement` (value, unit, `estimate`, `bound`, `note`), `Derived` (category with `estimate` and `atLeast`), `Paginated` |
+| `lib/format.ts` | Number formatting: 3 significant digits, grouped large numbers, scientific notation for extremes, **"—" for missing values** |
+| `components/MeasurementValue.vue` | Renders a measurement with "≥"/"≤" for bounds and an "estimate" badge (`compact` mode: an asterisk) |
+| `components/DerivedValue.vue` | Renders a derived category ("at least Rocky", "estimate"), or an "insufficient data" badge |
+| `components/ValueBadge.vue` | Caveat badge: `estimate` (starlight), `bound` (nebula), `missing` (faint) |
+| `components/FactList.vue` | Labelled fact table with a slot per value |
+| `components/PaginationLinks.vue` | Laravel paginator links |
+
+Caveats are decided on the server (a calculated radius, a minimum mass, a limit) and only rendered by these components, so every page labels estimates the same way.
 
 ---
 
