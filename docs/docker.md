@@ -1,10 +1,11 @@
 # Docker Environment Specification
 
-> **Status:** 📋 Approved specification. **Not implemented yet.**
+> **Status:** ✅ Implemented and verified (Sprint 1, Task 5).
 >
-> This document describes the planned local development environment for ExoAtlas.
-> No Dockerfile, Compose file or Docker configuration exists in the repository at this stage.
-> Everything below describes the intended design and should be read as such.
+> This document specifies the local development environment for ExoAtlas.
+> It is implemented by [`docker/php/Dockerfile`](../docker/php/Dockerfile) and [`compose.yaml`](../compose.yaml).
+> See [Acceptance Criteria](#acceptance-criteria) for the verification results.
+> The PostgreSQL test database is still planned (see [Database Testing Strategy](#database-testing-strategy)).
 
 ---
 
@@ -68,7 +69,7 @@ ExoAtlas will use a custom Docker Compose setup rather than Laravel Sail.
 
 ## PHP Application Container (`app`)
 
-The future Dockerfile will:
+The Dockerfile ([`docker/php/Dockerfile`](../docker/php/Dockerfile)):
 
 - Be based on an **official PHP 8.4 Alpine CLI image** (`php:8.4-cli-alpine`).
 - Install these PHP extensions:
@@ -113,7 +114,7 @@ The future Dockerfile will:
 
 ## Environment Configuration
 
-`.env` is the **single source of truth** for configuration. Docker Compose reads the project's `.env` file automatically, and the Compose file will map Laravel's database variables to the variables the PostgreSQL image expects:
+`.env` is the **single source of truth** for configuration. Docker Compose reads the project's `.env` file automatically, and the Compose file maps Laravel's database variables to the variables the PostgreSQL image expects:
 
 | Laravel variable (`.env`) | Planned value | PostgreSQL container variable |
 |---|---|---|
@@ -216,20 +217,28 @@ These are qualitative guidelines. No machine-specific limits are set at this sta
 
 ---
 
-## Future Implementation Acceptance Criteria
+## Acceptance Criteria
 
-> ⏳ **These criteria are not met yet.** They define when the upcoming Docker implementation can be considered complete.
+> ✅ **All criteria met.** Verified on 2026-12-16 (Sprint 1, Task 5) with Docker Engine 29.10, PHP 8.4.28 and PostgreSQL 18.7.
 
-- [ ] `docker compose config` succeeds.
-- [ ] The application image builds successfully.
-- [ ] PHP 8.4 and all required extensions (`pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache`) are available inside the container.
-- [ ] Laravel runs successfully using PostgreSQL 18.
-- [ ] Database migrations run successfully.
-- [ ] Database data persists after stopping and restarting the containers.
-- [ ] The application responds at `http://localhost:8000`.
-- [ ] The Laravel health endpoint `/up` responds successfully.
-- [ ] Composer validation succeeds.
-- [ ] No secrets are committed to Git.
+| Criterion | Verification | Result |
+|---|---|---|
+| `docker compose config` succeeds | `docker compose config --quiet`. Fails on purpose when `DB_PASSWORD` is empty. | ✅ |
+| The application image builds successfully | `docker compose build app` (image `exoatlas-app:dev`, 181 MB) | ✅ |
+| PHP 8.4 and all required extensions are available | `php -v` → 8.4.28; `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache` loaded | ✅ |
+| Laravel runs using PostgreSQL 18 | `php artisan db:show` → PostgreSQL 18.7, connection `pgsql`, host `db` | ✅ |
+| Database migrations run successfully | `php artisan migrate`; `migrate:status` → 3 migrations Ran | ✅ |
+| Data persists after stopping and restarting | Same cluster `system_identifier` and migrations after `docker compose down` / `up` | ✅ |
+| The application responds at `http://localhost:8000` | `GET /` → HTTP 200; sessions stored in PostgreSQL | ✅ |
+| The health endpoint `/up` responds | `GET /up` → HTTP 200 | ✅ |
+| Composer validation succeeds | `composer validate` in the container | ✅ |
+| No secrets are committed to Git | `.env` untracked; no `DB_PASSWORD` value in tracked files | ✅ |
+
+**Observations:**
+
+- Idle memory: about 50 MB for `app` and 30 MB for `db`.
+- Requests take about 1.2–1.4 s, and the test suite about 20 s, because of the NTFS bind mount. Accepted for now (see [Resource Considerations](#resource-considerations)).
+- Right after `docker compose up --wait`, the server may need about a second before it accepts connections, because `app` has no health check of its own.
 
 ---
 

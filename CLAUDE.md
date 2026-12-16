@@ -9,11 +9,11 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 4 — PostgreSQL as the default connection (`.env.example`)
-- **Next task:** Task 5 — Verification run
-  - Prerequisites: the developer sets their own `DB_PASSWORD` in the local `.env`, and Docker Desktop is running.
-  - First real `docker compose up` creates the `exoatlas-pgdata` volume with those credentials.
-  - Run migrations (only after approval) and check the acceptance criteria in `docs/docker.md`.
+- **Last completed task:** Task 5 — Docker verification run (all acceptance criteria in `docs/docker.md` met; default migrations ran on PostgreSQL 18.7)
+- **Next task:** Task 6 — PostgreSQL test database
+  - Create `exoatlas_testing`: an init script in `docker/postgres/init/` for fresh volumes, plus a one-off creation for the existing volume (no data loss).
+  - Point `phpunit.xml` at `pgsql` / `exoatlas_testing`.
+  - Add a guard in `tests/TestCase.php` that aborts if the database is not `exoatlas_testing`.
 
 ### Remaining Sprint 1 plan
 
@@ -24,8 +24,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 2 | PHP 8.4 application image | Done |
 | 3 | Docker Compose environment | Done |
 | 4 | PostgreSQL as default connection (`.env.example`) | Done |
-| 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Next |
-| 6 | PostgreSQL test database `exoatlas_testing` | Pending |
+| 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Done |
+| 6 | PostgreSQL test database `exoatlas_testing` | Next |
 | 7 | README local development section and status update | Pending |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
@@ -41,7 +41,7 @@ A visually impressive frontend is a primary project objective. Decided, not impl
 
 - `PlanetarySystem` references `Star` and `Exoplanet` models that do not exist yet, and has no migration.
 - `composer audit` reports security advisories in some dependencies. To be reviewed in a dedicated task.
-- Requests take 1.5–5 s because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
+- Requests take about 1.2–5 s (test suite about 20 s) because of the NTFS bind mount. Accepted for now; options are listed in `docs/docker.md`.
 
 ## Workflow Rules
 
