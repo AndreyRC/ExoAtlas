@@ -99,6 +99,7 @@ class ExoplanetPresenter
                     'url' => self::url($sibling->name),
                     'current' => $sibling->is($planet),
                     'planet_class' => $this->planetClass($sibling),
+                    'temperature_band' => self::derived($sibling->temperature_band),
                     'radius' => $this->radius($sibling),
                     'semi_major_axis' => self::measurement($sibling->semi_major_axis_au, 'AU'),
                     'eccentricity' => $sibling->eccentricity,

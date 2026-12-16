@@ -6,6 +6,8 @@ import FactList from '@/components/FactList.vue';
 import MeasurementValue from '@/components/MeasurementValue.vue';
 import ValueBadge from '@/components/ValueBadge.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import OrbitDiagram from '@/visuals/OrbitDiagram.vue';
+import SizeComparison from '@/visuals/SizeComparison.vue';
 import { formatInteger, formatNumber, MISSING, parsecsToLightYears } from '@/lib/format';
 import type { Derived, HabitableZoneLimits, Measurement, OrbitingPlanet, StarFacts } from '@/types/catalog';
 
@@ -40,7 +42,7 @@ interface PlanetDetails {
         planet_count: number | null;
     } | null;
     habitable_zone_limits: HabitableZoneLimits | null;
-    siblings: OrbitingPlanet[];
+    siblings: (OrbitingPlanet & { temperature_band: Derived | null })[];
     source_url: string;
     last_synced_at: string | null;
 }
@@ -166,6 +168,21 @@ const starFacts = [
             </header>
 
             <div class="mt-10 grid gap-6 lg:grid-cols-2">
+                <SizeComparison
+                    :name="planet.name"
+                    :radius="planet.radius"
+                    :temperature-band="planet.temperature_band?.value"
+                />
+                <OrbitDiagram
+                    v-if="planet.star"
+                    :planets="planet.siblings"
+                    :star-name="planet.star.name"
+                    :star-colour="planet.star.colour"
+                    :habitable-zone="planet.habitable_zone_limits"
+                />
+            </div>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-2">
                 <FactList title="Planet" :facts="planetFacts">
                     <template #class><DerivedValue :derived="planet.planet_class" /></template>
                     <template #radius><MeasurementValue :measurement="planet.radius" /></template>

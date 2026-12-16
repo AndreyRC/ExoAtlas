@@ -6,6 +6,7 @@ import FactList from '@/components/FactList.vue';
 import MeasurementValue from '@/components/MeasurementValue.vue';
 import ValueBadge from '@/components/ValueBadge.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import OrbitDiagram from '@/visuals/OrbitDiagram.vue';
 import {
     formatDeclination,
     formatInteger,
@@ -134,7 +135,15 @@ const systemFacts = [
                 </div>
             </header>
 
-            <section class="mt-10 rounded-2xl border border-space-800 bg-space-900/60 p-6">
+            <OrbitDiagram
+                class="mt-10"
+                :planets="planets"
+                :star-name="star.name"
+                :star-colour="star.colour"
+                :habitable-zone="habitableZone"
+            />
+
+            <section class="mt-6 rounded-2xl border border-space-800 bg-space-900/60 p-6">
                 <h2 class="mb-4 text-sm font-semibold tracking-wide text-ink-muted uppercase">Planets</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[44rem] text-sm">

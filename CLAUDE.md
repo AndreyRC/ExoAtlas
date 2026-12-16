@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 27 — Star / system details page (`/stars/{name}`: star colour swatch, star and system facts, habitable zone limits, planets)
-- **Next task:** Task 28 — Size comparison and orbit diagram (see the Sprint 3 plan below).
+- **Last completed task:** Task 28 — Size comparison and orbit diagram (SVG visuals on planet and star pages; orbits to scale with habitable zone, real-period animation, reduced motion respected)
+- **Next task:** Task 29 — Home and About pages (see the Sprint 3 plan below).
 
 ### Sprint 1 plan
 
@@ -58,8 +58,8 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 | 25 | Planet catalog page | Searchable, filterable list; state in the URL query string | Done |
 | 26 | Planet details page | Key facts, discovery, host star summary, data source | Done |
 | 27 | Star / system details page | Star facts and its planets | Done |
-| 28 | Size comparison and orbit diagram | SVG: planet vs Earth, Neptune, Jupiter; orbit to scale with habitable zone and animated planet | Next |
-| 29 | Home and About pages | Hero, search entry, headline statistics, featured planets; NASA attribution and how visuals are made | Pending |
+| 28 | Size comparison and orbit diagram | SVG: planet vs Earth, Neptune, Jupiter; orbit to scale with habitable zone and animated planet | Done |
+| 29 | Home and About pages | Hero, search entry, headline statistics, featured planets; NASA attribution and how visuals are made | Next |
 
 After these: WebGL planet render and true-colour star visuals, then Sprint 4 (dashboard).
 

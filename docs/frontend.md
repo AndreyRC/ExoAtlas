@@ -162,13 +162,22 @@ The class boundaries are **illustrative rendering categories, not a scientific t
 
 The star's effective temperature is converted to an approximate blackbody colour. Star size is shown relative to the Sun. Used on star pages and as the light source in planet renders.
 
-### Orbit diagram to scale (MVP)
+### Orbit diagram to scale (MVP, implemented: `visuals/OrbitDiagram.vue`)
 
 Top-down SVG diagram of the orbit, built from the semi-major axis and eccentricity, with the host star at a focus. When stellar luminosity and temperature are available, the **habitable zone** is shaded (conservative limits from Kopparapu et al.). The planet animates along its orbit at a speed proportional to its real orbital period. System pages show all known planets on the same scale.
 
-### Size comparison (MVP)
+Implementation rules:
 
-SVG circles comparing the planet with Earth, Neptune and Jupiter, to scale.
+- Orbit sizes and shapes are to scale; the star and planet dots are not. Periastron points right: the orbit's orientation is not in the data and is stated as illustrative, as are the starting positions (a stable phase derived from the planet name).
+- Time scale: the fastest planet completes an orbit in 8 seconds; the others move proportionally. A planet without a period stays still.
+- Missing data: an unknown eccentricity is drawn as a dashed circle and listed; a planet without a semi-major axis is not drawn and is listed.
+- The habitable zone is shaded (conservative darker, optimistic lighter) unless it lies more than 3× beyond the outermost orbit; then its range is stated in text.
+- Motion stops with `prefers-reduced-motion`, when the diagram is off screen, and with the Pause button.
+- Planet colours follow the temperature band (`lib/planetColours.ts`) and are illustrative.
+
+### Size comparison (MVP, implemented: `visuals/SizeComparison.vue`)
+
+SVG circles comparing the planet with Earth, Neptune and Jupiter, to scale. A missing radius shows only the reference bodies with a "radius unknown" badge; an estimated radius or a limit is drawn with a dashed outline and labelled.
 
 ### Charts (Sprint 4)
 
