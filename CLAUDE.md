@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 11 — Coding standards and CI (Pint, ESLint, Prettier, GitHub Actions)
-- **Next task:** Task 12 — NASA field mapping specification (see the plan below).
+- **Last completed task:** Task 12 — NASA field mapping specification (`docs/database.md`)
+- **Next task:** Task 13 — Planetary systems schema (see the plan below).
 
 ### Sprint 1 plan
 
@@ -35,8 +35,8 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 |---|---|---|---|
 | 10 | Dependency security review | `composer audit`; targeted updates within current major versions; report anything needing a major upgrade | Done |
 | 11 | Coding standards and CI | `pint.json`, ESLint + Prettier for Vue/TS, GitHub Actions (Pint, tests on PostgreSQL 18, type check, build) | Done |
-| 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Next |
-| 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Pending |
+| 12 | NASA field mapping specification | Verify `pscomppars` columns via `TAP_SCHEMA`; finalize `docs/database.md` (columns, units, nullability, natural keys, sync metadata) | Done |
+| 13 | Planetary systems schema | Migration, complete `PlanetarySystem` model, factory, tests | Next |
 | 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Pending |
 | 15 | Exoplanets schema | Migration with search indexes, `Exoplanet` model, factory, tests | Pending |
 | 16 | NASA archive client | TAP/ADQL client on Laravel's HTTP client; timeouts, retries, errors; faked HTTP in tests | Pending |
@@ -46,14 +46,16 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 
 After these: server-side derived scientific values (classification, temperature band, habitable zone), then Sprint 3 (catalog pages and visuals).
 
-### NASA data findings (measured 2026-12-16, input for Task 12)
+### NASA data model (verified 2026-12-16)
 
-- `pscomppars`: 6,477 planets around 4,868 host stars, 400 columns. `ps`: 40,428 parameter solutions for the same 6,477 planets.
-- Planned 34 columns: 1.7 MB as CSV (prefer CSV over JSON, 4.6 MB), about 3 s to download. The three planned tables measured about 4.7 MB with indexes.
-- **Mass:** `pl_masse` (true mass) is filled for only 39% of planets. Use `pl_bmasse` ("best mass": true mass, or minimum mass M·sin i when the true mass is unknown) and record which kind each value is (`pl_bmassprov`), so the interface can label minimum masses.
-- **Radius:** filled for 99% of planets, but many values are calculated by NASA from the mass, not measured. Keep the provenance (`pl_rade_reflink` / calculated flag) so the interface can label estimated radii.
-- Equilibrium temperature and semi-major axis are each filled for 92% of planets.
-- ADQL runs on Oracle: avoid reserved words such as `rows` as column aliases.
+The field mapping, data profile and import rules are in [docs/database.md](docs/database.md). Key points:
+
+- `pscomppars`: 6,477 planets, 4,868 host stars. 44 mapped columns, about 2.3 MB as CSV.
+- **Many values are estimates:** 47% of masses are calculated from the radius, 24% of radii and 18% of equilibrium temperatures are calculated. The schema stores `mass_kind`, `radius_is_calculated` and `equilibrium_temperature_is_calculated`; the interface must label estimates and minimum masses.
+- Mass comes from `pl_bmasse` (true mass `pl_masse` covers only 39%).
+- One planetary system per host star in the MVP (`pscomppars` has no system name). Star values are resolved per host with a deterministic rule, because planets of 192 hosts disagree on stellar parameters.
+- Measurements are `double precision`; column names carry their units (`orbital_period_days`, `luminosity_log_solar`, ...).
+- ADQL runs on Oracle: no reserved words such as `rows` as aliases, no subqueries in `FROM`.
 
 ### Frontend direction
 
