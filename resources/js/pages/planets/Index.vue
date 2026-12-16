@@ -37,6 +37,11 @@ const props = defineProps<{
         methods: string[];
         years: { min: number | null; max: number | null };
     };
+    /** Present only when a name search found nothing. */
+    searchHelp: {
+        solarSystem: string | null;
+        suggestions: { name: string; url: string; kind: 'star' | 'planet' }[];
+    } | null;
 }>();
 
 const form = reactive<Filters>({ ...props.filters });
@@ -71,6 +76,9 @@ const activeFilterCount = computed(
             (key) => form[key] !== null && (form[key] as unknown) !== '',
         ).length,
 );
+
+/** Filters other than the name search narrow the results too. */
+const hasOtherFilters = computed(() => activeFilterCount.value > 0);
 
 function toggle(key: ListKey, value: string): void {
     const list = form[key];
@@ -136,7 +144,7 @@ watch(
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['planets', 'filters'],
+                only: ['planets', 'filters', 'searchHelp'],
             });
         }, 350);
     },
@@ -393,15 +401,67 @@ function ariaSort(sort?: string): 'ascending' | 'descending' | undefined {
                             </td>
                         </tr>
                         <tr v-if="planets.data.length === 0">
-                            <td :colspan="columns.length" class="px-4 py-16 text-center text-ink-muted">
-                                No planets match these filters.
-                                <button
-                                    type="button"
-                                    class="ml-1 underline decoration-ink-faint underline-offset-4 hover:text-ink"
-                                    @click="clearFilters"
-                                >
-                                    Clear filters
-                                </button>
+                            <td :colspan="columns.length" class="px-4 py-14 text-center text-ink-muted">
+                                <div class="mx-auto flex max-w-xl flex-col items-center gap-4">
+                                    <template v-if="searchHelp?.solarSystem">
+                                        <p class="text-base text-ink">
+                                            {{ searchHelp.solarSystem }} is in our own Solar System.
+                                        </p>
+                                        <p>
+                                            ExoAtlas lists <strong class="text-ink">exoplanets</strong>: planets that
+                                            orbit other stars. {{ searchHelp.solarSystem }} still appears as a reference
+                                            in size comparisons.
+                                        </p>
+                                        <Link
+                                            href="/planets?class[]=rocky&hz[]=conservative"
+                                            class="rounded-full border border-nebula/60 px-4 py-1.5 text-sm text-ink hover:bg-nebula/15"
+                                        >
+                                            Show rocky planets in a habitable zone →
+                                        </Link>
+                                    </template>
+
+                                    <template v-else>
+                                        <p class="text-base text-ink">
+                                            <template v-if="form.q">No planets match “{{ form.q }}”</template>
+                                            <template v-else>No planets match these filters</template
+                                            ><template v-if="form.q && hasOtherFilters"> with these filters</template>.
+                                        </p>
+
+                                        <div
+                                            v-if="searchHelp?.suggestions.length"
+                                            class="flex flex-col items-center gap-2"
+                                        >
+                                            <p>Did you mean</p>
+                                            <ul class="flex flex-wrap justify-center gap-2">
+                                                <li v-for="suggestion in searchHelp.suggestions" :key="suggestion.url">
+                                                    <Link
+                                                        :href="suggestion.url"
+                                                        class="flex items-center gap-1.5 rounded-full border border-space-700 px-3 py-1 text-sm text-ink hover:border-ink-faint"
+                                                    >
+                                                        {{ suggestion.name }}
+                                                        <span class="text-xs text-ink-faint">{{
+                                                            suggestion.kind
+                                                        }}</span>
+                                                    </Link>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <p v-if="form.q" class="text-xs text-ink-faint">
+                                            You can search planet and star names (“Tau Ceti”, “TRAPPIST-1”) and
+                                            catalogue identifiers (“HD 10700”).
+                                        </p>
+                                    </template>
+
+                                    <button
+                                        v-if="hasOtherFilters || form.q"
+                                        type="button"
+                                        class="text-sm underline decoration-ink-faint underline-offset-4 hover:text-ink"
+                                        @click="clearFilters"
+                                    >
+                                        Clear the search and filters
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     </tbody>

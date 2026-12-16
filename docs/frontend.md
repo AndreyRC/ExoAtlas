@@ -126,7 +126,7 @@ The catalogue keeps its whole state in the URL query string, so every search can
 
 | Parameter | Meaning | Example |
 |---|---|---|
-| `q` | Planet name, host star name or star catalogue identifier (HD, HIP, TIC, Gaia DR3) contains the text (case-insensitive, no wildcards). Full names are translated to the archive's short forms by `StarNameNormalizer`: constellations to IAU codes ("Tau Ceti" → "tau Cet"), Greek letters ("Epsilon" → "eps"), "Gliese" → "GJ", "HD10700" → "HD 10700", and IAU proper names of hosts ("Aldebaran" → "alf Tau") | `q=tau ceti` |
+| `q` | Planet name, host star name or star catalogue identifier (HD, HIP, TIC, Gaia DR3) contains the text (case-insensitive, no wildcards). Full names are translated to the archive's short forms by `StarNameNormalizer`: constellations to IAU codes ("Tau Ceti" → "tau Cet"), Greek letters ("Epsilon" → "eps"), "Gliese" → "GJ", "HD10700" → "HD 10700", and IAU proper names of hosts ("Aldebaran" → "alf Tau"). Spaces and hyphens in planet names are optional ("kepler 22b") | `q=tau ceti` |
 | `class[]` | Planet class: `rocky`, `sub_neptune`, `neptune_like`, `gas_giant` | `class[]=rocky` |
 | `band[]` | Temperature band: `icy`, `temperate`, `warm`, `hot`, `ultra_hot` | `band[]=temperate` |
 | `hz[]` | Habitable zone status: `conservative`, `optimistic`, `too_hot`, `too_cold` | `hz[]=conservative` |
@@ -140,6 +140,12 @@ The catalogue keeps its whole state in the URL query string, so every search can
 | `page` | Page number, 25 planets per page | `page=2` |
 
 Filters combine with AND; values inside one list filter combine with OR. A range filter excludes planets without that value. Sorting always puts planets without the value last, in both directions.
+
+**When a name search finds nothing**, the page receives a `searchHelp` prop (otherwise `null`), built by `App\Services\Catalog\SearchHelp`:
+
+- **Solar System names** ("Earth", "the Moon", "planet Mars") are explained: ExoAtlas lists planets around other stars. The page links to rocky planets in the conservative habitable zone instead.
+- **"Did you mean"**: up to five star and planet names within a small edit distance of the query (about one edit per three characters, ignoring case, spaces and hyphens), after translating the query and correcting misspelled constellation words ("proxima centaury" → Proxima Cen). Stars come before their planets unless a planet is a closer match. Names are compared in PHP; this runs only for empty results, takes under 100 ms and needs no database extension such as `pg_trgm`.
+- A button clears the search and all filters.
 
 ---
 

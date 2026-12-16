@@ -70,9 +70,16 @@ class ExoplanetSearch
             $this->names->variants($text),
         );
 
-        $query->where(function (Builder $query) use ($patterns): void {
+        $query->where(function (Builder $query) use ($patterns, $text): void {
             foreach ($patterns as $pattern) {
                 $query->orWhereLike('exoplanets.name', $pattern);
+            }
+
+            // Spaces and hyphens are optional: "kepler 22b" finds "Kepler-22 b".
+            $compact = self::compactPattern($text);
+
+            if ($compact !== null) {
+                $query->orWhereRaw("replace(replace(lower(exoplanets.name), ' ', ''), '-', '') like ?", [$compact]);
             }
 
             $query->orWhereIn('exoplanets.star_id', function ($stars) use ($patterns): void {
@@ -131,6 +138,13 @@ class ExoplanetSearch
         if ($max !== null) {
             $query->where($column, '<=', $max);
         }
+    }
+
+    private static function compactPattern(string $text): ?string
+    {
+        $compact = str_replace([' ', '-'], '', mb_strtolower($text));
+
+        return mb_strlen($compact) < 3 ? null : '%'.self::escapeLike($compact).'%';
     }
 
     private static function escapeLike(string $value): string

@@ -117,6 +117,45 @@ final class StarNameNormalizer
         return array_values(array_unique(array_filter($variants, static fn (string $variant): bool => $variant !== '')));
     }
 
+    /**
+     * Correct misspelled constellation words ("Centaury" → "Centauri") and
+     * translate the result. Used only to suggest names when a search found
+     * nothing, so a wrong correction costs nothing.
+     */
+    public function corrected(string $query): string
+    {
+        $words = preg_split('/\s+/u', self::squish($query)) ?: [];
+
+        foreach ($words as $index => $word) {
+            if (mb_strlen($word) < 5) {
+                continue;
+            }
+
+            $best = null;
+            $bestDistance = 3;
+
+            foreach (self::CONSTELLATIONS as [$nominative, $genitive]) {
+                foreach ([$nominative, $genitive] as $name) {
+                    if (str_contains($name, ' ')) {
+                        continue;
+                    }
+
+                    $distance = levenshtein(strtolower($word), strtolower($name));
+
+                    if ($distance < $bestDistance) {
+                        [$best, $bestDistance] = [$name, $distance];
+                    }
+                }
+            }
+
+            if ($best !== null) {
+                $words[$index] = $best;
+            }
+        }
+
+        return $this->translate(implode(' ', $words));
+    }
+
     private function translate(string $query): string
     {
         $text = str_replace(['ö', 'Ö'], ['o', 'O'], $query);

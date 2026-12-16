@@ -68,4 +68,14 @@ class StarNameNormalizerTest extends TestCase
         $this->assertSame(['Leonardo'], (new StarNameNormalizer)->variants('Leonardo'));
         $this->assertContains('bet Pic', (new StarNameNormalizer)->variants('Beta Pictoris'));
     }
+
+    public function test_it_corrects_misspelled_constellation_words(): void
+    {
+        $normalizer = new StarNameNormalizer;
+
+        $this->assertSame('proxima Cen', $normalizer->corrected('proxima centaury'));
+        $this->assertSame('51 Peg', $normalizer->corrected('51 pegasy'));
+        // Short words are left alone: too many would match by accident.
+        $this->assertSame('tau cet', $normalizer->corrected('tau cet'));
+    }
 }

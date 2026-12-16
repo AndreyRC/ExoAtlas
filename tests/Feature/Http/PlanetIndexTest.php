@@ -100,4 +100,38 @@ class PlanetIndexTest extends TestCase
                 ->where('filters.q', 'trappist')
             );
     }
+
+    public function test_search_help_is_only_sent_when_a_search_finds_nothing(): void
+    {
+        $this->planet('TRAPPIST-1 e');
+
+        $this->get('/planets?q=trappist')->assertInertia(fn (Assert $page) => $page->where('searchHelp', null));
+        $this->get('/planets?class[]=gas_giant')->assertInertia(fn (Assert $page) => $page
+            ->where('planets.total', 0)
+            ->where('searchHelp', null)
+        );
+    }
+
+    public function test_searching_a_solar_system_planet_explains_it(): void
+    {
+        $this->planet('TRAPPIST-1 e');
+
+        $this->get('/planets?q=Earth')->assertInertia(fn (Assert $page) => $page
+            ->where('planets.total', 0)
+            ->where('searchHelp.solarSystem', 'Earth')
+            ->has('searchHelp.suggestions')
+        );
+    }
+
+    public function test_a_misspelled_search_suggests_names(): void
+    {
+        $this->planet('TRAPPIST-1 e');
+
+        $this->get('/planets?q=trapist-1e')->assertInertia(fn (Assert $page) => $page
+            ->where('planets.total', 0)
+            ->where('searchHelp.solarSystem', null)
+            ->where('searchHelp.suggestions.0.name', 'TRAPPIST-1 e')
+            ->where('searchHelp.suggestions.0.url', '/planets/TRAPPIST-1%20e')
+        );
+    }
 }

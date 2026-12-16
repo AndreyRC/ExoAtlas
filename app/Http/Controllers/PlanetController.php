@@ -10,18 +10,26 @@ use App\Http\Requests\ExoplanetSearchRequest;
 use App\Models\Exoplanet;
 use App\Services\Catalog\ExoplanetSearch;
 use App\Services\Catalog\ExoplanetSort;
+use App\Services\Catalog\SearchHelp;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PlanetController extends Controller
 {
-    public function index(ExoplanetSearchRequest $request, ExoplanetSearch $search, ExoplanetPresenter $presenter): Response
-    {
-        $planets = $search->paginate($request->filters())->through($presenter->summary(...));
+    public function index(
+        ExoplanetSearchRequest $request,
+        ExoplanetSearch $search,
+        ExoplanetPresenter $presenter,
+        SearchHelp $help,
+    ): Response {
+        $filters = $request->filters();
+        $planets = $search->paginate($filters)->through($presenter->summary(...));
 
         return Inertia::render('planets/Index', [
             'planets' => $planets,
             'filters' => $request->normalizedInput(),
+            // Only for a name search that found nothing.
+            'searchHelp' => $planets->total() === 0 && $filters->query !== null ? $help->for($filters->query) : null,
             'options' => [
                 'classes' => self::labelled(PlanetClass::cases()),
                 'bands' => self::labelled(TemperatureBand::cases()),

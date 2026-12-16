@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 30 — Search understands full star names (`StarNameNormalizer`: constellations, Greek letters, catalogue prefixes, proper names; also matches star names and catalogue IDs)
-- **Next task:** Task 31 — Helpful empty results (needs approval for `pg_trgm`; see the Sprint 3 plan, continued, below).
+- **Last completed task:** Task 31 — Helpful empty results (`SearchHelp`: Solar System names explained, "did you mean" suggestions, clear search and filters)
+- **Next task:** Task 32 — 3D foundation (needs the maintainer's approval for `three` and `@tresjs/core`; see the Sprint 3 plan, continued, below).
 
 ### Sprint 1 plan
 
@@ -63,12 +63,12 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 
 ### Sprint 3 plan, continued: Tasks 30–34
 
-Better search (30–31), 3D planets (32–33), polish (34). Run in order. Needs the maintainer's approval before starting: the `pg_trgm` extension (Task 31) and the `three` / `@tresjs/core` packages (Task 32).
+Better search (30–31), 3D planets (32–33), polish (34). Run in order. Needs the maintainer's approval before starting: the `three` / `@tresjs/core` packages (Task 32). Task 31 compares names in PHP and does not need `pg_trgm`.
 
 | # | Task | Summary | Status |
 |---|---|---|---|
 | 30 | Search understands full star names | Constellation names → IAU codes (Ceti → Cet), Greek letters → NASA forms (epsilon → eps); also match star names and catalogue IDs (HD, HIP, TIC, Gaia) | Done |
-| 31 | Helpful empty results | Solar System names explained with an Earth-like link; "did you mean" suggestions (`pg_trgm`); clear filters | Next |
+| 31 | Helpful empty results | Solar System names explained with an Earth-like link; "did you mean" suggestions (edit distance in PHP, no `pg_trgm`); clear filters | Done |
 | 32 | 3D foundation | Three.js + TresJS loaded only on planet pages; WebGL detection with SVG fallback; performance budget | Pending |
 | 33 | 3D planet render | Procedural sphere from the data: class look, temperature palette, ultra-hot glow, star-coloured light, seeded by name, labelled as illustration | Pending |
 | 34 | Mobile and accessibility pass | Mobile navigation, small-screen layouts, loading states, keyboard, screen reader and contrast checks | Pending |

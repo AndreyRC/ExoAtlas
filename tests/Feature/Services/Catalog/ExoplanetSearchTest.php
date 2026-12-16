@@ -79,6 +79,16 @@ class ExoplanetSearchTest extends TestCase
         }
     }
 
+    public function test_spaces_and_hyphens_in_planet_names_are_optional(): void
+    {
+        $this->planet('Kepler-22 b');
+        $this->planet('TRAPPIST-1 e');
+
+        foreach (['kepler 22b', 'kepler22 b', 'trappist 1e'] as $search) {
+            $this->assertCount(1, $this->names(new ExoplanetFilters(query: $search)), "search: {$search}");
+        }
+    }
+
     public function test_it_filters_by_derived_values(): void
     {
         $this->planet('Rocky temperate', [
