@@ -36,6 +36,14 @@ class PlanetarySystem extends Model
     }
 
     /**
+     * @return HasMany<Exoplanet, $this>
+     */
+    public function exoplanets(): HasMany
+    {
+        return $this->hasMany(Exoplanet::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

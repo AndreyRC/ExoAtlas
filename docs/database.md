@@ -1,6 +1,6 @@
 # ExoAtlas Database Design
 
-> **Status:** 🏗️ Field mapping specified (Task 12). Tables: `planetary_systems` ✅ (Task 13), `stars` ✅ (Task 14), `exoplanets` pending (Task 15).
+> **Status:** ✅ Schema implemented (Tasks 13–15): `planetary_systems`, `stars` and `exoplanets` tables with models, factories and tests. No data is imported yet (Tasks 16–18).
 >
 > The mapping below was verified against the NASA Exoplanet Archive on 2026-12-16, using the archive's `TAP_SCHEMA` metadata and the real `pscomppars` data. The migrations in Tasks 13–15 implement it.
 
@@ -208,11 +208,22 @@ Units come from the archive's `TAP_SCHEMA.columns`. Every measured value is null
 | `Msin(i)/sin(i)` | `mass_from_minimum_mass` | 15 | Mass derived from M·sin i with a known inclination |
 | `M-R relationship` | `calculated_from_radius` | 3,035 | Estimated from the radius; label as an estimate |
 
-An unknown provenance value fails validation for that row (see [Import Rules](#import-rules)), so a new NASA category is noticed instead of silently mislabelled.
+The mapping is implemented by the `App\Enums\MassKind` enum (`MassKind::fromNasaProvenance()`), which the model uses as a cast. An unknown provenance value maps to `null` and fails validation for that row (see [Import Rules](#import-rules)), so a new NASA category is noticed instead of silently mislabelled.
 
 ### Indexes
 
-Besides primary keys, foreign keys and the unique names: `stars.gaia_dr3_id`, and on `exoplanets` the planned search filters `discovery_year`, `discovery_method`, `radius_earth`, `mass_earth`, `equilibrium_temperature_k`, `orbital_period_days`; on `planetary_systems`, `distance_pc`. Further indexes are added when the search (Sprint 3) needs them.
+Besides primary keys and the unique names:
+
+- **Foreign keys:** `stars.planetary_system_id`, `exoplanets.planetary_system_id` and `exoplanets.star_id`. PostgreSQL does not index foreign keys automatically.
+- **Search filters:** on `exoplanets`, `discovery_year`, `discovery_method`, `radius_earth`, `mass_earth`, `equilibrium_temperature_k`, `orbital_period_days`; on `planetary_systems`, `distance_pc`.
+- **Lookups:** `stars.gaia_dr3_id`.
+
+Further indexes are added when the search (Sprint 3) needs them.
+
+### Integrity
+
+- Deleting a system deletes its stars and planets (`ON DELETE CASCADE`).
+- A planet's star must belong to the planet's system. This is enforced by the database with a composite foreign key: `exoplanets (star_id, planetary_system_id)` references `stars (id, planetary_system_id)`.
 
 ---
 
@@ -245,7 +256,7 @@ A planetary system can contain multiple stars. In the MVP each system has exactl
 
 ### Planetary System → Exoplanets
 
-A planetary system can contain multiple confirmed exoplanets. `exoplanets.planetary_system_id` is redundant with the star's system, and is kept for direct system queries. The importer always sets both from the same host.
+A planetary system can contain multiple confirmed exoplanets. `exoplanets.planetary_system_id` is redundant with the star's system and is kept for direct system queries. The database guarantees the two agree (see [Integrity](#integrity)).
 
 ### Star → Exoplanets
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A host star. Luminosity and surface gravity are stored as base-10
@@ -43,6 +44,14 @@ class Star extends Model
     public function planetarySystem(): BelongsTo
     {
         return $this->belongsTo(PlanetarySystem::class);
+    }
+
+    /**
+     * @return HasMany<Exoplanet, $this>
+     */
+    public function exoplanets(): HasMany
+    {
+        return $this->hasMany(Exoplanet::class);
     }
 
     /**
