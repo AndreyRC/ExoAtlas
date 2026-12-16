@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 16 — NASA archive client (`ExoplanetArchiveClient` in `app/Services/Nasa`; tests never call NASA)
-- **Next task:** Task 17 — Import service (see the plan below).
+- **Last completed task:** Task 17 — Import service (`ExoplanetCatalogImporter` in `app/Services/Import`; idempotent upserts, deterministic host values, invalid rows skipped and logged)
+- **Next task:** Task 18 — Import command and first real import (see the plan below).
 
 ### Sprint 1 plan
 
@@ -40,8 +40,8 @@ Run in order: Tasks 13–15 depend on Task 12, and Tasks 16–19 depend on each 
 | 14 | Stars schema | Migration, `Star` model, factory, relationship tests | Done |
 | 15 | Exoplanets schema | Migration with search indexes, `Exoplanet` model, factory, tests | Done |
 | 16 | NASA archive client | TAP/ADQL client on Laravel's HTTP client; timeouts, retries, errors; faked HTTP in tests | Done |
-| 17 | Import service | `pscomppars` rows → systems, stars, planets; idempotent upserts; nulls kept; invalid rows logged and skipped | Next |
-| 18 | Import command and first real import | `php artisan exoatlas:import` with summary; first import into the development database with spot checks | Pending |
+| 17 | Import service | `pscomppars` rows → systems, stars, planets; idempotent upserts; nulls kept; invalid rows logged and skipped | Done |
+| 18 | Import command and first real import | `php artisan exoatlas:import` with summary; first import into the development database with spot checks | Next |
 | 19 | Scheduled synchronization | `import_runs` table, scheduled import, scheduler in Docker documented | Pending |
 
 After these: server-side derived scientific values (classification, temperature band, habitable zone), then Sprint 3 (catalog pages and visuals).

@@ -1,6 +1,6 @@
 # ExoAtlas Database Design
 
-> **Status:** ✅ Schema implemented (Tasks 13–15): `planetary_systems`, `stars` and `exoplanets` tables with models, factories and tests. No data is imported yet (Tasks 16–18).
+> **Status:** ✅ Schema implemented (Tasks 13–15): `planetary_systems`, `stars` and `exoplanets` tables with models, factories and tests. Import service implemented (Task 17); no command or real import yet (Task 18).
 >
 > The mapping below was verified against the NASA Exoplanet Archive on 2026-12-16, using the archive's `TAP_SCHEMA` metadata and the real `pscomppars` data. The migrations in Tasks 13–15 implement it.
 
@@ -229,7 +229,7 @@ Further indexes are added when the search (Sprint 3) needs them.
 
 ## Import Rules
 
-These rules are implemented by the import service (Task 17).
+These rules are implemented by `App\Services\Import\ExoplanetCatalogImporter` (query in `PscompparsQuery`, row validation and conversion in `PscompparsRowMapper`). The whole import runs in one database transaction.
 
 1. **Query:** one ADQL query on `pscomppars` selecting only the mapped columns, returned as **CSV**. The two reference columns are long HTML links, so the query reduces them to flags:
 
@@ -240,9 +240,9 @@ These rules are implemented by the import service (Task 17).
 
    This keeps the download at about 2.3 MB instead of 3.8 MB. CSV is also much smaller than JSON. ADQL runs on Oracle: avoid reserved words such as `rows` as aliases; subqueries in `FROM` are not supported.
 2. **Natural keys:** systems and stars by `hostname`, planets by `pl_name`. Rows are inserted or updated by these keys, so running the import again never creates duplicates.
-3. **Missing values** are stored as `NULL`. If NASA removes a value, the next import clears it.
-4. **Star values for hosts with several planets:** for each stellar column, use the most frequent non-null value among the host's planets; ties are broken by the alphabetically first planet name. Deterministic, so repeated imports give the same result.
-5. **Validation:** a row without `pl_name` or `hostname`, or with an unknown `pl_bmassprov`, is skipped and logged. The rest of the import continues.
+3. **Missing values** are stored as `NULL`. If NASA removes a value, the next import clears it. The exception is the 0/1 flags (detection flags, controversial, calculated): an empty flag is stored as `false`.
+4. **Host values for hosts with several planets:** for each stellar and system column, use the most frequent non-null value among the host's planets; ties are broken by the alphabetically first planet name. Deterministic, so repeated imports give the same result.
+5. **Validation:** a row is skipped and logged (warning, with the row number, planet and reason) when it has no `pl_name` or `hostname`, an unknown `pl_bmassprov`, a mass without `pl_bmassprov`, a value of the wrong type (text in a numeric column, a limit flag other than -1/0/1, a date that is not `YYYY-MM`), or a `pl_name` already seen in the same download. The rest of the import continues.
 6. **Sync tracking:** every imported row gets the import's `last_synced_at`. Planets that disappear from the archive (for example, retracted ones) are **not deleted automatically** in the MVP; the policy is decided with the scheduled synchronization (Task 19).
 7. **CSV parsing:** pass the `escape` argument to `fgetcsv()` explicitly (PHP 8.4 deprecates the default).
 
