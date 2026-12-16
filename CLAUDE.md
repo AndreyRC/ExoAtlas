@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 24 — Shared UI building blocks (navigation, `MeasurementValue`, `DerivedValue`, `FactList`, `PaginationLinks`, `lib/format.ts`)
-- **Next task:** Task 25 — Planet catalog page (see the Sprint 3 plan below).
+- **Last completed task:** Task 25 — Planet catalog page (`/planets`: search, filters, sorting, pagination, state in the URL; `ExoplanetPresenter` labels estimates and limits)
+- **Next task:** Task 26 — Planet details page (see the Sprint 3 plan below).
 
 ### Sprint 1 plan
 
@@ -55,8 +55,8 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 | 22 | Habitable zone and star colour | Server-side service with tests (Kopparapu limits, blackbody colour) | Done |
 | 23 | Catalog search backend | Search by name; filters (size, temperature, year, method, distance); sorting; pagination; tests | Done |
 | 24 | Shared UI building blocks | Navigation, fact tables with "—", estimate / minimum-mass badges, number formatting | Done |
-| 25 | Planet catalog page | Searchable, filterable list; state in the URL query string | Next |
-| 26 | Planet details page | Key facts, discovery, host star summary, data source | Pending |
+| 25 | Planet catalog page | Searchable, filterable list; state in the URL query string | Done |
+| 26 | Planet details page | Key facts, discovery, host star summary, data source | Next |
 | 27 | Star / system details page | Star facts and its planets | Pending |
 | 28 | Size comparison and orbit diagram | SVG: planet vs Earth, Neptune, Jupiter; orbit to scale with habitable zone and animated planet | Pending |
 | 29 | Home and About pages | Hero, search entry, headline statistics, featured planets; NASA attribution and how visuals are made | Pending |
