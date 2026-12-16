@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\HabitableZoneStatus;
 use App\Enums\MassKind;
 use App\Enums\PlanetClass;
 use App\Enums\PlanetClassBasis;
@@ -52,6 +53,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'planet_class_is_estimate',
     'temperature_band',
     'temperature_band_is_estimate',
+    'habitable_zone_status',
+    'habitable_zone_status_is_estimate',
 ])]
 class Exoplanet extends Model
 {
@@ -106,6 +109,8 @@ class Exoplanet extends Model
             'planet_class_is_estimate' => 'boolean',
             'temperature_band' => TemperatureBand::class,
             'temperature_band_is_estimate' => 'boolean',
+            'habitable_zone_status' => HabitableZoneStatus::class,
+            'habitable_zone_status_is_estimate' => 'boolean',
         ];
     }
 }

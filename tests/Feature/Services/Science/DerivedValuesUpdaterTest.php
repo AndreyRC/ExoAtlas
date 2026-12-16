@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Services\Science;
 
+use App\Enums\HabitableZoneStatus;
 use App\Enums\MassKind;
 use App\Enums\PlanetClass;
 use App\Enums\PlanetClassBasis;
 use App\Enums\TemperatureBand;
 use App\Models\Exoplanet;
+use App\Models\Star;
 use App\Services\Science\DerivedValuesUpdater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -56,6 +58,30 @@ class DerivedValuesUpdaterTest extends TestCase
         $this->assertNull($unknown->planet_class);
         $this->assertNull($unknown->planet_class_basis);
         $this->assertNull($unknown->temperature_band);
+    }
+
+    public function test_it_stores_the_habitable_zone_status_from_the_host_star(): void
+    {
+        $sunLike = Star::factory()->create(['effective_temperature_k' => 5780.0, 'luminosity_log_solar' => 0.0]);
+        $whiteDwarf = Star::factory()->create(['effective_temperature_k' => 12000.0, 'luminosity_log_solar' => -2.0]);
+
+        $temperate = Exoplanet::factory()->for($sunLike)->create([
+            'planetary_system_id' => $sunLike->planetary_system_id, 'insolation_flux_earth' => 1.0,
+        ]);
+        $fromDistance = Exoplanet::factory()->for($sunLike)->create([
+            'planetary_system_id' => $sunLike->planetary_system_id, 'insolation_flux_earth' => null, 'semi_major_axis_au' => 0.05,
+        ]);
+        $outsideModel = Exoplanet::factory()->for($whiteDwarf)->create([
+            'planetary_system_id' => $whiteDwarf->planetary_system_id, 'insolation_flux_earth' => 1.0,
+        ]);
+
+        $this->app->make(DerivedValuesUpdater::class)->updateAll();
+
+        $this->assertSame(HabitableZoneStatus::Conservative, $temperate->refresh()->habitable_zone_status);
+        $this->assertFalse($temperate->habitable_zone_status_is_estimate);
+        $this->assertSame(HabitableZoneStatus::TooHot, $fromDistance->refresh()->habitable_zone_status);
+        $this->assertTrue($fromDistance->habitable_zone_status_is_estimate);
+        $this->assertNull($outsideModel->refresh()->habitable_zone_status);
     }
 
     public function test_it_clears_values_that_no_longer_apply(): void

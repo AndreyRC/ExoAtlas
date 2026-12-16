@@ -1,6 +1,6 @@
 # Derived Scientific Values
 
-> **Status:** Planet class and temperature band implemented (Task 21). Habitable zone and star colour: Task 22.
+> **Status:** ✅ Implemented (Tasks 21–22): `app/Services/Science` (`PlanetClassifier`, `HabitableZoneCalculator`, `StarColour`, `DerivedValuesUpdater`).
 
 ExoAtlas shows a few values that NASA does not provide: a planet class, a temperature band, the habitable zone, and the colour of the host star. This document defines how each one is computed, which inputs it uses, and what happens when inputs are missing.
 
@@ -110,11 +110,11 @@ d = sqrt(L / S_eff)      with L in solar luminosities (L = 10^luminosity_log_sol
 
 Reference values for the Sun (T_eff = 5780 K, L = 1): conservative 0.95–1.68 AU, optimistic 0.75–1.77 AU. These are test cases for the implementation.
 
-The fit is valid for **2,600 K ≤ T_eff ≤ 7,200 K**. Outside that range (white dwarfs, pulsars, hot stars) the habitable zone is not computed, and the interface says the model does not apply to this star.
+The fit is valid for **2,600 K ≤ T_eff ≤ 7,200 K**. **Exception:** stars from 2,500 K up to 2,600 K are computed by extrapolating the fit and the results are marked as estimates. Only one host is affected today, TRAPPIST-1 (2,566 K); the next coolest host is at 2,375 K. Outside the extended range (white dwarfs, pulsars, hot stars) the habitable zone is not computed, and the interface says the model does not apply to this star.
 
 ### Star output
 
-`habitable_zone` with `conservative_inner_au`, `conservative_outer_au`, `optimistic_inner_au` and `optimistic_outer_au`. It is null when the temperature is outside the model range, or when the temperature or luminosity is missing.
+`habitable_zone` with `conservative_inner_au`, `conservative_outer_au`, `optimistic_inner_au` and `optimistic_outer_au`, plus `is_estimate` (true when extrapolated). It is null when the temperature is outside the model range, or when the temperature or luminosity is missing.
 
 ### Planet status
 
@@ -134,7 +134,7 @@ Rules:
 2. **Fallback:** if the flux is missing but the semi-major axis and star luminosity are present, use `S = L / a²`. This adds no planets today, but stays valid as the data changes. The result is then marked as an estimate.
 3. "In the habitable zone" describes where the planet orbits, not whether it is habitable. Gas giants can sit in the habitable zone. The interface wording must say this.
 
-About 5,810 planets have both a flux and a host star in the model range.
+Result on the first import: conservative 189, optimistic 96, too hot 5,153, too cold 379, insufficient data or star outside the model 660. Checks against the literature: TRAPPIST-1 e, f and g are conservative and d is optimistic (b, c too hot; h too cold); Proxima Cen b, Kepler-22 b, Kepler-452 b and LHS 1140 b are conservative.
 
 ## Star Colour
 

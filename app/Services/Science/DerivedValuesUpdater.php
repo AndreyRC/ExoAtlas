@@ -18,6 +18,7 @@ class DerivedValuesUpdater
 {
     public function __construct(
         private readonly PlanetClassifier $classifier,
+        private readonly HabitableZoneCalculator $habitableZone,
         private readonly ConnectionInterface $db,
     ) {}
 
@@ -32,13 +33,15 @@ class DerivedValuesUpdater
 
         Exoplanet::query()
             ->toBase()
+            ->join('stars', 'stars.id', '=', 'exoplanets.star_id')
             ->select([
-                'id', 'radius_earth', 'radius_limit', 'radius_is_calculated',
+                'exoplanets.id', 'radius_earth', 'radius_limit', 'radius_is_calculated',
                 'mass_earth', 'mass_kind', 'mass_limit',
                 'equilibrium_temperature_k', 'equilibrium_temperature_is_calculated',
+                'insolation_flux_earth', 'semi_major_axis_au',
+                'stars.effective_temperature_k', 'stars.luminosity_log_solar',
             ])
-            ->orderBy('id')
-            ->lazyById(1000)
+            ->lazyById(1000, 'exoplanets.id', 'id')
             ->each(function (object $planet) use (&$groups, &$count): void {
                 $values = $this->derive($planet);
                 $key = serialize($values);
@@ -75,12 +78,26 @@ class DerivedValuesUpdater
         $temperature = $planet->equilibrium_temperature_k === null ? null : (float) $planet->equilibrium_temperature_k;
         $band = $this->classifier->temperatureBand($temperature);
 
+        $habitableZone = $this->habitableZone->status(
+            self::float($planet->insolation_flux_earth),
+            self::float($planet->effective_temperature_k),
+            self::float($planet->semi_major_axis_au),
+            self::float($planet->luminosity_log_solar),
+        );
+
         return [
             'planet_class' => $classification?->class->value,
             'planet_class_basis' => $classification?->basis->value,
             'planet_class_is_estimate' => $classification?->isEstimate ?? false,
             'temperature_band' => $band?->value,
             'temperature_band_is_estimate' => $band !== null && (bool) $planet->equilibrium_temperature_is_calculated,
+            'habitable_zone_status' => $habitableZone?->status->value,
+            'habitable_zone_status_is_estimate' => $habitableZone?->isEstimate ?? false,
         ];
+    }
+
+    private static function float(mixed $value): ?float
+    {
+        return $value === null ? null : (float) $value;
     }
 }
