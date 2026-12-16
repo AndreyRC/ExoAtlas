@@ -2,7 +2,7 @@
 
 > Explore and compare confirmed exoplanets using NASA public datasets.
 
-🚧 **Current Status:** Planning Phase
+🚧 **Current Status:** Sprint 1 — Foundation. The Docker development environment with PostgreSQL is in place; data import and the user interface are not implemented yet.
 
 ---
 
@@ -48,13 +48,83 @@ The project aims to provide an intuitive interface for exploring scientific data
 
 ---
 
+## Local Development
+
+ExoAtlas runs in Docker: a PHP 8.4 application container and a PostgreSQL 18 database. Node.js and Vite run on your machine. The full environment specification is in [docs/docker.md](docs/docker.md).
+
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (on Windows, with the WSL2 backend)
+- [Node.js](https://nodejs.org/) 24 and npm
+- Git
+
+PHP and Composer are **not** required on your machine. All PHP, Composer and Artisan commands run inside the container.
+
+### First-time setup
+
+```powershell
+# 1. Clone the repository
+git clone https://github.com/AndreyRC/ExoAtlas.git
+cd ExoAtlas
+
+# 2. Create your environment file, then set DB_PASSWORD in .env to a value of your choice
+Copy-Item .env.example .env        # macOS/Linux: cp .env.example .env
+
+# 3. Build the application image
+docker compose build
+
+# 4. Install PHP dependencies and generate the application key
+#    (one-off containers, because the app cannot start before vendor/ exists)
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+
+# 5. Start the environment and create the database tables
+docker compose up -d
+docker compose exec app php artisan migrate
+
+# 6. Install frontend dependencies
+npm install
+```
+
+Open [http://localhost:8000](http://localhost:8000).
+
+> `DB_PASSWORD` is only read when the database volume is first created. If you change it later, see [docs/docker.md](docs/docker.md#environment-configuration).
+
+### Daily commands
+
+| Task | Command |
+|---|---|
+| Start the environment | `docker compose up -d` |
+| Stop the environment (data is kept) | `docker compose down` |
+| Run Artisan commands | `docker compose exec app php artisan <command>` |
+| Run Composer | `docker compose exec app composer <command>` |
+| Follow application logs | `docker compose logs -f app` |
+| Start the Vite dev server | `npm run dev` |
+| Build frontend assets | `npm run build` |
+| Check container status | `docker compose ps` |
+
+> ⚠️ `docker compose down -v` **permanently deletes the database**. See [docs/docker.md](docs/docker.md#persistence-and-lifecycle).
+
+### Running tests
+
+```powershell
+docker compose exec app php artisan test
+```
+
+Tests run against a separate `exoatlas_testing` PostgreSQL database and refuse to run against the development database.
+
+---
+
 ## Documentation
 
-Project documentation is available in the `/docs` directory.
+Project documentation is available in the [`docs`](docs) directory.
 
-- Vision
-- Architecture
-- Roadmap
+- [Vision](docs/vision.md)
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Database design](docs/database.md)
+- [NASA Exoplanet Archive API](docs/nasa-api.md)
+- [Docker environment](docs/docker.md)
 
 ---
 

@@ -9,10 +9,11 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 1 — Foundation
-- **Last completed task:** Task 6 — PostgreSQL test database (`exoatlas_testing`, guard in `tests/TestCase.php`)
-- **Next task:** Task 7 — README local development guide
-  - Prerequisites, first setup (`.env`, `DB_PASSWORD`, `up`, `composer install`, `key:generate`, `migrate`), daily commands, tests, Vite.
-  - Update the project status from "Planning Phase" to Sprint 1.
+- **Last completed task:** Task 7 — README local development guide (Sprint 1 environment work complete)
+- **Next task:** Task 8 — Frontend specification (documentation only)
+  - New `docs/frontend.md`: visual direction, Inertia + Vue 3 + TypeScript architecture, page map, data-driven visuals, MVP vs later, performance budget, accessibility.
+  - Update `vision.md`, `README.md` (Livewire → Inertia + Vue), `architecture.md`, `roadmap.md`.
+- **After that:** Task 9 — Frontend foundation (install Inertia + Vue 3 + TypeScript, minimal home page).
 
 ### Remaining Sprint 1 plan
 
@@ -25,7 +26,9 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 | 4 | PostgreSQL as default connection (`.env.example`) | Done |
 | 5 | Verification run: `up`, `migrate`, acceptance criteria in `docs/docker.md` | Done |
 | 6 | PostgreSQL test database `exoatlas_testing` | Done |
-| 7 | README local development section and status update | Next |
+| 7 | README local development section and status update | Done |
+| 8 | Frontend specification (`docs/frontend.md`) | Next |
+| 9 | Frontend foundation (Inertia + Vue 3 + TypeScript) | Pending |
 | — | `planetary_systems`, `stars`, `exoplanets` migrations and models | Pending |
 
 ### Approved upcoming direction: frontend
