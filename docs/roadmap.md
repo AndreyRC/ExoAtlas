@@ -2,7 +2,7 @@
 
 This roadmap outlines the planned development of **ExoAtlas**. It is intended to guide the project evolution while keeping the MVP focused and achievable.
 
-> **Current Status:** 🚧 Sprint 1 — Foundation
+> **Current Status:** 🚧 Sprint 3 — Search & Exploration (Sprints 1–2 complete; catalogue, planet and star pages, SVG visuals done; WebGL planet render next)
 
 ---
 

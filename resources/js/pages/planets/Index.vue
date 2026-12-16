@@ -7,23 +7,7 @@ import MeasurementValue from '@/components/MeasurementValue.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatInteger, MISSING } from '@/lib/format';
-import type { Derived, Labelled, Measurement, Paginated } from '@/types/catalog';
-
-interface PlanetRow {
-    name: string;
-    url: string;
-    host: { name: string; colour: string | null } | null;
-    planet_class: Derived | null;
-    temperature_band: Derived | null;
-    habitable_zone: Derived | null;
-    radius: Measurement;
-    mass: Measurement;
-    temperature: Measurement;
-    orbital_period: Measurement;
-    distance: Measurement;
-    discovery_year: number | null;
-    discovery_method: string | null;
-}
+import type { Labelled, Paginated, PlanetSummary } from '@/types/catalog';
 
 interface Filters {
     q: string;
@@ -43,7 +27,7 @@ interface Filters {
 }
 
 const props = defineProps<{
-    planets: Paginated<PlanetRow>;
+    planets: Paginated<PlanetSummary>;
     filters: Filters;
     options: {
         classes: Labelled[];

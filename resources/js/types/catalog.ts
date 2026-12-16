@@ -88,3 +88,20 @@ export interface OrbitingPlanet {
     eccentricity: number | null;
     orbital_period_days: number | null;
 }
+
+/** A planet as listed in the catalogue and on cards (ExoplanetPresenter::summary). */
+export interface PlanetSummary {
+    name: string;
+    url: string;
+    host: { name: string; colour: string | null } | null;
+    planet_class: Derived | null;
+    temperature_band: Derived | null;
+    habitable_zone: Derived | null;
+    radius: Measurement;
+    mass: Measurement;
+    temperature: Measurement;
+    orbital_period: Measurement;
+    distance: Measurement;
+    discovery_year: number | null;
+    discovery_method: string | null;
+}

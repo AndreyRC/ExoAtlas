@@ -112,13 +112,13 @@ Caveats are decided on the server (a calculated radius, a minimum mass, a limit)
 
 | Page | Contents | Sprint |
 |---|---|---|
-| **Home** | Hero visual, search entry point, headline statistics, featured planets | 3 |
+| **Home** (`/`, implemented) | Hero visual, search entry point, headline statistics, featured planets | 3 |
 | **Planet catalog** (`/planets`, implemented) | Search, filters, sorting and pagination, all reflected in the URL query string so searches can be shared | 3 |
 | **Planet details** (`/planets/{name}`, facts implemented; visuals in Task 28) | Rendered planet, key facts, size comparison, orbit diagram, host star summary, discovery information, data source | 3 |
 | **Star / system details** (`/stars/{name}`, facts implemented; orbit diagram in Task 28) | Rendered star in its true colour, system orbit diagram, list of planets | 3 |
 | **Dashboard** | Discovery timeline, discovery methods, size, temperature and distance distributions | 4 |
 | **Compare** | Side-by-side planets and systems | 5 |
-| **About / Data sources** | Project description, NASA Exoplanet Archive attribution, how the visuals are generated | 3 |
+| **About / Data sources** (`/about`, implemented) | Project description, NASA Exoplanet Archive attribution, how the visuals are generated | 3 |
 
 ### Catalogue search parameters
 
