@@ -64,3 +64,32 @@ export function formatQuantity(value: number | null | undefined, unit: string, m
 export function parsecsToLightYears(parsecs: number): number {
     return parsecs * 3.26156;
 }
+
+/** Right ascension from degrees to hours, minutes and seconds ("23h 06m 29s"). */
+export function formatRightAscension(degrees: number | null | undefined): string {
+    if (degrees === null || degrees === undefined || !Number.isFinite(degrees)) {
+        return MISSING;
+    }
+
+    const totalSeconds = Math.round((((degrees % 360) + 360) % 360) * 240);
+    const hours = Math.floor(totalSeconds / 3600) % 24;
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+}
+
+/** Declination from degrees to degrees, arcminutes and arcseconds ("−05° 02′ 36″"). */
+export function formatDeclination(degrees: number | null | undefined): string {
+    if (degrees === null || degrees === undefined || !Number.isFinite(degrees)) {
+        return MISSING;
+    }
+
+    const sign = degrees < 0 ? '−' : '+';
+    const totalSeconds = Math.round(Math.abs(degrees) * 3600);
+    const whole = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return `${sign}${String(whole).padStart(2, '0')}° ${String(minutes).padStart(2, '0')}′ ${String(seconds).padStart(2, '0')}″`;
+}
