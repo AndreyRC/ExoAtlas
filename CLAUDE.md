@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 19 — Scheduled synchronization (`import_runs` table, daily import at 04:30 UTC, opt-in `scheduler` Compose service; planets missing from the archive are counted as stale, never auto-deleted). Tasks 10–19 complete.
-- **Next task:** Task 20 — Derived values specification (see the Sprint 3 plan below).
+- **Last completed task:** Task 20 — Derived values specification ([docs/science.md](docs/science.md): planet class, temperature band, habitable zone, star colour)
+- **Next task:** Task 21 — Planet class and temperature band (see the Sprint 3 plan below).
 
 ### Sprint 1 plan
 
@@ -50,8 +50,8 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 
 | # | Task | Summary | Status |
 |---|---|---|---|
-| 20 | Derived values specification | `docs/science.md`: planet classes, temperature bands, habitable zone, star colour, behaviour for missing data. No code | Next |
-| 21 | Planet class and temperature band | Server-side service with tests; mass as fallback for radius; "insufficient data" instead of guessing | Pending |
+| 20 | Derived values specification | [docs/science.md](docs/science.md): planet classes, temperature bands, habitable zone, star colour, behaviour for missing data. No code | Done |
+| 21 | Planet class and temperature band | Server-side service with tests; mass as fallback for radius; "insufficient data" instead of guessing | Next |
 | 22 | Habitable zone and star colour | Server-side service with tests (Kopparapu limits, blackbody colour) | Pending |
 | 23 | Catalog search backend | Search by name; filters (size, temperature, year, method, distance); sorting; pagination; tests | Pending |
 | 24 | Shared UI building blocks | Navigation, fact tables with "—", estimate / minimum-mass badges, number formatting | Pending |
@@ -123,6 +123,7 @@ Specification: [docs/docker.md](docs/docker.md).
 
 - [docs/architecture.md](docs/architecture.md): layered architecture (NASA client → import service → PostgreSQL → web and REST API).
 - [docs/database.md](docs/database.md): domain model (`PlanetarySystem`, `Star`, `Exoplanet`).
+- [docs/science.md](docs/science.md): derived scientific values (planet class, temperature band, habitable zone, star colour) and their rules.
 - [docs/nasa-api.md](docs/nasa-api.md): NASA Exoplanet Archive TAP/ADQL integration notes.
 - [docs/roadmap.md](docs/roadmap.md): sprint roadmap.
 - [docs/vision.md](docs/vision.md): goals and MVP scope.

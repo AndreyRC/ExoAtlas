@@ -121,7 +121,7 @@ The headline element of the planet details page. A WebGL sphere whose appearance
 | Host star colour | Lighting colour |
 | Planet identifier | Seed for procedural noise, so a planet always looks the same |
 
-The class boundaries are **illustrative rendering categories, not a scientific taxonomy**. They are defined and tested in one server-side service, and documented on the About page.
+The class boundaries are **illustrative rendering categories, not a scientific taxonomy**. They are defined in [science.md](science.md), implemented and tested in one server-side service, and documented on the About page.
 
 ### Host star in its true colour (MVP)
 
