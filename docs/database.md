@@ -1,6 +1,6 @@
 # ExoAtlas Database Design
 
-> **Status:** 🏗️ Field mapping specified (Task 12). Tables: `planetary_systems` ✅ (Task 13), `stars` and `exoplanets` pending (Tasks 14–15).
+> **Status:** 🏗️ Field mapping specified (Task 12). Tables: `planetary_systems` ✅ (Task 13), `stars` ✅ (Task 14), `exoplanets` pending (Task 15).
 >
 > The mapping below was verified against the NASA Exoplanet Archive on 2026-12-16, using the archive's `TAP_SCHEMA` metadata and the real `pscomppars` data. The migrations in Tasks 13–15 implement it.
 

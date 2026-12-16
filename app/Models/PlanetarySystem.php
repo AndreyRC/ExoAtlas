@@ -6,6 +6,7 @@ use Database\Factories\PlanetarySystemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A planetary system. In the MVP, one system per NASA host star.
@@ -25,6 +26,14 @@ class PlanetarySystem extends Model
 {
     /** @use HasFactory<PlanetarySystemFactory> */
     use HasFactory;
+
+    /**
+     * @return HasMany<Star, $this>
+     */
+    public function stars(): HasMany
+    {
+        return $this->hasMany(Star::class);
+    }
 
     /**
      * @return array<string, string>
