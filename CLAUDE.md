@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 20 — Derived values specification ([docs/science.md](docs/science.md): planet class, temperature band, habitable zone, star colour)
-- **Next task:** Task 21 — Planet class and temperature band (see the Sprint 3 plan below).
+- **Last completed task:** Task 21 — Planet class and temperature band (stored on `exoplanets`, recomputed after every import and by `php artisan exoatlas:derive`)
+- **Next task:** Task 22 — Habitable zone and star colour (see the Sprint 3 plan below).
 
 ### Sprint 1 plan
 
@@ -51,8 +51,8 @@ Derived values first (20–23), then pages (24–27), then the first visuals (28
 | # | Task | Summary | Status |
 |---|---|---|---|
 | 20 | Derived values specification | [docs/science.md](docs/science.md): planet classes, temperature bands, habitable zone, star colour, behaviour for missing data. No code | Done |
-| 21 | Planet class and temperature band | Server-side service with tests; mass as fallback for radius; "insufficient data" instead of guessing | Next |
-| 22 | Habitable zone and star colour | Server-side service with tests (Kopparapu limits, blackbody colour) | Pending |
+| 21 | Planet class and temperature band | Server-side service with tests; mass as fallback for radius; "insufficient data" instead of guessing | Done |
+| 22 | Habitable zone and star colour | Server-side service with tests (Kopparapu limits, blackbody colour) | Next |
 | 23 | Catalog search backend | Search by name; filters (size, temperature, year, method, distance); sorting; pagination; tests | Pending |
 | 24 | Shared UI building blocks | Navigation, fact tables with "—", estimate / minimum-mass badges, number formatting | Pending |
 | 25 | Planet catalog page | Searchable, filterable list; state in the URL query string | Pending |

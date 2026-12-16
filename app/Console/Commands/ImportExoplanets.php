@@ -8,6 +8,7 @@ use App\Models\ImportRun;
 use App\Services\Import\ExoplanetCatalogImporter;
 use App\Services\Import\ImportResult;
 use App\Services\Nasa\ExoplanetArchiveException;
+use App\Services\Science\DerivedValuesUpdater;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -15,7 +16,8 @@ use Illuminate\Support\Carbon;
 use Throwable;
 
 /**
- * Imports `pscomppars` and records the run in `import_runs`. Runs daily
+ * Imports `pscomppars`, recomputes derived values (docs/science.md) and
+ * records the run in `import_runs`. Runs daily
  * through the scheduler (routes/console.php) and can be run by hand.
  *
  * Planets that the archive no longer lists are never deleted here: they are
@@ -30,7 +32,7 @@ class ImportExoplanets extends Command
      */
     private const SKIPPED_SHOWN = 10;
 
-    public function handle(ExoplanetCatalogImporter $importer): int
+    public function handle(ExoplanetCatalogImporter $importer, DerivedValuesUpdater $derivedValues): int
     {
         $this->components->info('Importing confirmed exoplanets from the NASA Exoplanet Archive.');
 
@@ -48,6 +50,8 @@ class ImportExoplanets extends Command
             $this->components->task('Downloading and importing pscomppars', function () use ($importer, $startedAt, &$result): void {
                 $result = $importer->import($startedAt);
             });
+
+            $this->components->task('Recomputing derived values', fn () => $derivedValues->updateAll());
         } catch (Throwable $exception) {
             $run->update([
                 'status' => ImportRunStatus::Failed,

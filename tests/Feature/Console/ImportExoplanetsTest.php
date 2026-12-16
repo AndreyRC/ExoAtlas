@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console;
 
 use App\Enums\ImportRunStatus;
+use App\Enums\PlanetClass;
 use App\Models\Exoplanet;
 use App\Models\ImportRun;
 use Illuminate\Console\Scheduling\Event;
@@ -35,6 +36,8 @@ class ImportExoplanetsTest extends TestCase
             ->assertSuccessful();
 
         $this->assertSame(3, Exoplanet::count());
+        // Derived values are recomputed as part of the import.
+        $this->assertSame(PlanetClass::Rocky, Exoplanet::where('name', 'TRAPPIST-1 e')->sole()->planet_class);
 
         $this->artisan('exoatlas:import')
             ->expectsOutputToContain('3 (0 new, 3 updated)')

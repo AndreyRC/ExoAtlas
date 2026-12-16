@@ -1,6 +1,6 @@
 # Derived Scientific Values
 
-> **Status:** 📝 Specification (Task 20). Implemented in Tasks 21–22.
+> **Status:** Planet class and temperature band implemented (Task 21). Habitable zone and star colour: Task 22.
 
 ExoAtlas shows a few values that NASA does not provide: a planet class, a temperature band, the habitable zone, and the colour of the host star. This document defines how each one is computed, which inputs it uses, and what happens when inputs are missing.
 
@@ -18,8 +18,8 @@ Measured on the first import (2026-12-16, 6,477 planets, 4,868 stars):
 | Input | Available | Note |
 |---|---|---|
 | Planet radius | 6,427 (99.2%) | 5 are upper or lower limits; 24% of radii are calculated by NASA |
-| Mass only (no radius) | 43 | Class falls back to mass |
-| Neither radius nor mass | 7 | Class: insufficient data |
+| Mass only (no radius) | 43 | Class falls back to mass; 32 of these masses are only upper limits and cannot be used |
+| No usable radius or mass | 39 after the rules below | Class: insufficient data |
 | Equilibrium temperature | 5,935 (91.6%) | 18% are calculated by NASA |
 | Insolation flux | 5,879 (90.8%) | Used for the habitable zone status |
 | Semi-major axis | 5,978 (92.3%) | Used for the orbit diagram |
@@ -49,13 +49,13 @@ Why these boundaries:
 - **Mass boundaries:** a loose match to the radius classes. 2 M⊕ is close to the rocky/volatile transition of Chen & Kipping (2017).
 - **Neptune (3.9 R⊕) and Saturn (9.4 R⊕)** must fall in the classes a reader expects.
 
-Count per class on the first import (by radius): rocky 1,200, sub-Neptune 2,528, Neptune-like 515, gas giant 2,184.
+Count per class on the first import: rocky 1,198, sub-Neptune 2,529, Neptune-like 517, gas giant 2,194, insufficient data 39. 16 of these come from the mass (13 as "at least"). A radius given only as a limit is not used (2 planets).
 
 ### Rules
 
 1. **Use the radius** when it is present and is a measured value, not a limit (`radius_limit = 0`). Basis: `radius`. If `radius_is_calculated` is true, the result is marked as an estimate: NASA calculated that radius from the mass.
-2. **Otherwise use the mass**, but only if it is not itself calculated from the radius (`mass_kind ≠ calculated_from_radius`) and is not a limit (`mass_limit = 0`). Basis: `mass`.
-   - With `mass_kind = minimum_mass`, the true mass is at least this value, so the class can only be equal or larger. Basis: `minimum_mass`. The interface says "at least <class>".
+2. **Otherwise use the mass**, but only if it is not itself calculated from the radius (`mass_kind ≠ calculated_from_radius`) and is not an upper limit (`mass_limit ≠ 1`). Basis: `mass`.
+   - With `mass_kind = minimum_mass`, or a lower limit (`mass_limit = -1`), the true mass is at least this value, so the class can only be equal or larger. Basis: `minimum_mass`. The interface says "at least <class>".
 3. **Otherwise** the result is `null` (insufficient data).
 
 Output: `planet_class` (nullable), `planet_class_basis` (`radius`, `mass`, `minimum_mass` or null) and `planet_class_is_estimate` (boolean).

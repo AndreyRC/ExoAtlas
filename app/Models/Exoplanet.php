@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Enums\MassKind;
+use App\Enums\PlanetClass;
+use App\Enums\PlanetClassBasis;
+use App\Enums\TemperatureBand;
 use Database\Factories\ExoplanetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,6 +47,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'astrometry_detected',
     'is_controversial',
     'last_synced_at',
+    'planet_class',
+    'planet_class_basis',
+    'planet_class_is_estimate',
+    'temperature_band',
+    'temperature_band_is_estimate',
 ])]
 class Exoplanet extends Model
 {
@@ -93,6 +101,11 @@ class Exoplanet extends Model
             'astrometry_detected' => 'boolean',
             'is_controversial' => 'boolean',
             'last_synced_at' => 'datetime',
+            'planet_class' => PlanetClass::class,
+            'planet_class_basis' => PlanetClassBasis::class,
+            'planet_class_is_estimate' => 'boolean',
+            'temperature_band' => TemperatureBand::class,
+            'temperature_band_is_estimate' => 'boolean',
         ];
     }
 }
