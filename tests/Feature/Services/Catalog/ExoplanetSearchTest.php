@@ -60,6 +60,25 @@ class ExoplanetSearchTest extends TestCase
         $this->assertSame([], $this->names(new ExoplanetFilters(query: '%')));
     }
 
+    public function test_it_finds_planets_by_full_star_names_and_catalogue_identifiers(): void
+    {
+        $system = PlanetarySystem::factory()->create(['name' => 'tau Cet']);
+        $star = Star::factory()->for($system)->create([
+            'name' => 'tau Cet', 'hd_name' => 'HD 10700', 'hip_name' => 'HIP 8102', 'tic_id' => 'TIC 419015728',
+        ]);
+        Exoplanet::factory()->for($star)->create(['planetary_system_id' => $system->id, 'name' => 'tau Cet f']);
+        Exoplanet::factory()->for($star)->create(['planetary_system_id' => $system->id, 'name' => 'tau Cet g']);
+        $this->planet('Kepler-22 b');
+
+        foreach (['Tau Ceti', 'tau ceti f', 'HD10700', 'hip 8102', 'TIC 419015728'] as $search) {
+            $this->assertSame(
+                $search === 'tau ceti f' ? ['tau Cet f'] : ['tau Cet f', 'tau Cet g'],
+                $this->names(new ExoplanetFilters(query: $search)),
+                "search: {$search}",
+            );
+        }
+    }
+
     public function test_it_filters_by_derived_values(): void
     {
         $this->planet('Rocky temperate', [

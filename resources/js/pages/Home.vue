@@ -74,7 +74,7 @@ const lastSync = computed(() =>
                         <input
                             v-model="query"
                             type="search"
-                            placeholder="Search a planet or star, for example TRAPPIST-1"
+                            placeholder="Search a planet or star, for example Tau Ceti"
                             class="w-full rounded-xl border border-space-700 bg-space-900/80 px-4 py-3 text-ink placeholder:text-ink-faint focus:border-nebula focus:outline-none"
                         />
                     </label>

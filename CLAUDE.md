@@ -9,8 +9,8 @@ ExoAtlas is an open-source Laravel application for exploring, searching and comp
 > Keep this section up to date in the same commit as each completed task.
 
 - **Sprint:** 3 — Search & Exploration (Sprints 1–2 complete)
-- **Last completed task:** Task 29 — Home and About pages (statistics, search, shortcuts, famous and recent planets; data source, NASA acknowledgement, how values and visuals are derived). Tasks 20–29 complete.
-- **Next task:** Task 30 — Search understands full star names (see the Sprint 3 plan, continued, below).
+- **Last completed task:** Task 30 — Search understands full star names (`StarNameNormalizer`: constellations, Greek letters, catalogue prefixes, proper names; also matches star names and catalogue IDs)
+- **Next task:** Task 31 — Helpful empty results (needs approval for `pg_trgm`; see the Sprint 3 plan, continued, below).
 
 ### Sprint 1 plan
 
@@ -67,8 +67,8 @@ Better search (30–31), 3D planets (32–33), polish (34). Run in order. Needs 
 
 | # | Task | Summary | Status |
 |---|---|---|---|
-| 30 | Search understands full star names | Constellation names → IAU codes (Ceti → Cet), Greek letters → NASA forms (epsilon → eps); also match star names and catalogue IDs (HD, HIP, TIC, Gaia) | Next |
-| 31 | Helpful empty results | Solar System names explained with an Earth-like link; "did you mean" suggestions (`pg_trgm`); clear filters | Pending |
+| 30 | Search understands full star names | Constellation names → IAU codes (Ceti → Cet), Greek letters → NASA forms (epsilon → eps); also match star names and catalogue IDs (HD, HIP, TIC, Gaia) | Done |
+| 31 | Helpful empty results | Solar System names explained with an Earth-like link; "did you mean" suggestions (`pg_trgm`); clear filters | Next |
 | 32 | 3D foundation | Three.js + TresJS loaded only on planet pages; WebGL detection with SVG fallback; performance budget | Pending |
 | 33 | 3D planet render | Procedural sphere from the data: class look, temperature palette, ultra-hot glow, star-coloured light, seeded by name, labelled as illustration | Pending |
 | 34 | Mobile and accessibility pass | Mobile navigation, small-screen layouts, loading states, keyboard, screen reader and contrast checks | Pending |

@@ -13,6 +13,8 @@ class ExoplanetSearch
 {
     public const PER_PAGE = 25;
 
+    public function __construct(private readonly StarNameNormalizer $names = new StarNameNormalizer) {}
+
     /**
      * @return LengthAwarePaginator<int, Exoplanet>
      */
@@ -34,7 +36,7 @@ class ExoplanetSearch
             ->select('exoplanets.*', 'planetary_systems.distance_pc');
 
         if ($filters->query !== null) {
-            $query->whereLike('exoplanets.name', '%'.self::escapeLike($filters->query).'%');
+            $this->whereNameMatches($query, $filters->query);
         }
 
         $this->whereIn($query, 'exoplanets.planet_class', $filters->classes);
@@ -53,6 +55,36 @@ class ExoplanetSearch
             ->orderByRaw($filters->sort->column().' '.$direction.' nulls last')
             ->orderBy('exoplanets.name')
             ->orderBy('exoplanets.id');
+    }
+
+    /**
+     * Match the planet name, the host star's name or one of its catalogue
+     * identifiers, for the query as typed and as translated to archive names.
+     *
+     * @param  Builder<Exoplanet>  $query
+     */
+    private function whereNameMatches(Builder $query, string $text): void
+    {
+        $patterns = array_map(
+            static fn (string $variant): string => '%'.self::escapeLike($variant).'%',
+            $this->names->variants($text),
+        );
+
+        $query->where(function (Builder $query) use ($patterns): void {
+            foreach ($patterns as $pattern) {
+                $query->orWhereLike('exoplanets.name', $pattern);
+            }
+
+            $query->orWhereIn('exoplanets.star_id', function ($stars) use ($patterns): void {
+                $stars->select('id')->from('stars')->where(function ($stars) use ($patterns): void {
+                    foreach ($patterns as $pattern) {
+                        foreach (['name', 'hd_name', 'hip_name', 'tic_id', 'gaia_dr3_id'] as $column) {
+                            $stars->orWhereLike($column, $pattern);
+                        }
+                    }
+                });
+            });
+        });
     }
 
     /**

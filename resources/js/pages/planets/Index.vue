@@ -182,11 +182,11 @@ function ariaSort(sort?: string): 'ascending' | 'descending' | undefined {
 
             <form class="mt-8 space-y-4" role="search" @submit.prevent>
                 <label class="block">
-                    <span class="sr-only">Search planets by name</span>
+                    <span class="sr-only">Search planets by planet or star name, or catalogue identifier</span>
                     <input
                         v-model="form.q"
                         type="search"
-                        placeholder="Search by name, for example TRAPPIST-1 or Kepler-22"
+                        placeholder="Planet or star name, or a catalogue ID: Tau Ceti, TRAPPIST-1, HD 10700"
                         class="w-full rounded-xl border border-space-700 bg-space-900 px-4 py-3 text-ink placeholder:text-ink-faint focus:border-nebula focus:outline-none"
                         autocomplete="off"
                     />

@@ -126,7 +126,7 @@ The catalogue keeps its whole state in the URL query string, so every search can
 
 | Parameter | Meaning | Example |
 |---|---|---|
-| `q` | Planet name contains (case-insensitive, no wildcards) | `q=trappist` |
+| `q` | Planet name, host star name or star catalogue identifier (HD, HIP, TIC, Gaia DR3) contains the text (case-insensitive, no wildcards). Full names are translated to the archive's short forms by `StarNameNormalizer`: constellations to IAU codes ("Tau Ceti" → "tau Cet"), Greek letters ("Epsilon" → "eps"), "Gliese" → "GJ", "HD10700" → "HD 10700", and IAU proper names of hosts ("Aldebaran" → "alf Tau") | `q=tau ceti` |
 | `class[]` | Planet class: `rocky`, `sub_neptune`, `neptune_like`, `gas_giant` | `class[]=rocky` |
 | `band[]` | Temperature band: `icy`, `temperate`, `warm`, `hot`, `ultra_hot` | `band[]=temperate` |
 | `hz[]` | Habitable zone status: `conservative`, `optimistic`, `too_hot`, `too_cold` | `hz[]=conservative` |
